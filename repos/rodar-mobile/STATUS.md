@@ -1,6 +1,6 @@
 # rodar-mobile: o que falta, contra o que prometemos
 
-28/11/2026 · commit verificado: `55935a9` ([rodarglobal/rodar-mobile](https://github.com/rodarglobal/rodar-mobile), `main`).
+28/11/2026 · commit verificado: `7cc5f45` ([rodarglobal/rodar-mobile](https://github.com/rodarglobal/rodar-mobile), `main`).
 
 **O que prometemos** está em [`ADR-0001`](../../docs/adr/0001-integracao-setup-e-tres-dores.md), [`ideas/rodar.md`](../../ideas/rodar.md), [`ideas/demora-em-docas/descoberta.md`](../../ideas/demora-em-docas/descoberta.md), [`RODAR-CONTEXT.md`](../../RODAR-CONTEXT.md), no deck e nas regras de [`HACKATHON.md`](../../HACKATHON.md). Relatórios dos outros repos: [`rodar-backend`](../rodar-backend/STATUS.md) e [`rodar-web`](../rodar-web/STATUS.md).
 
@@ -48,7 +48,7 @@ Se só der para fazer um, faça o 1: a voz LiveKit já rodou no aparelho (e2e 20
 
 | Item | Estado | Evidência | Por que falta |
 |---|---|---|---|
-| Ver o app sem instalar | **Contradição** | O README linka [rodarglobal.github.io/rodar-mobile](https://rodarglobal.github.io/rodar-mobile/), que **dá 404** (conferido em 28/11 12h40: a Pages não está ativada e o `demo-pages.yml` falha no deploy). O mesmo app em modo simulado responde em `https://rodar-web-beta.vercel.app/mobile-web` (200). Tour gravado em `docs/assets/readme/tour.mp4` | Ativar a Pages (Settings → Pages → Source: GitHub Actions) ou trocar o link do README pelo `/mobile-web` |
+| Ver o app sem instalar | **Ok** | Desde `7cc5f45`, o README (l.31) linka [rodar-web-beta.vercel.app/mobile-web](https://rodar-web-beta.vercel.app/mobile-web), conferido no navegador em 28/11 (200, demo do app do motorista com tour guiado). É a demo do rodar-web, não o build web deste código; o botão **Testar ao vivo (LiveKit)** usa a voz real. O link antigo `rodarglobal.github.io/rodar-mobile` dava 404 (Pages não ativada) e saiu do README | A Pages continua desligada; o `demo-pages.yml` só volta a publicar se ela for ativada |
 | APK para download | **Promessa (opcional)** | O README ensina a gerar `build/avisai-dev-debug.apk`, mas não há APK publicado (o `.apk` está no `.gitignore`) | Não priorizado; o júri não é obrigado a instalar |
 | Links da demo e do vídeo no README | **Parcial** | Demo web e tour (1 min) já estão linkados no topo do README; falta só o vídeo de 3 min do Hack Brasil (comentário `<!-- Vídeo de 3 min... -->` ainda no README) | Vídeo com o app real (voz LiveKit, wake word) ainda não gravado |
 | Conexão com o backend | **Parcial** | Feita pela URL de um túnel `trycloudflare.com` colada no app, que muda a cada reinício do backend | Não há backend publicado com URL fixa (ver o relatório do backend) |
