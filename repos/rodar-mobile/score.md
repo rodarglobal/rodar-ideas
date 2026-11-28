@@ -1,43 +1,49 @@
-# Judge: rodar-mobile, 2026-11-28 01:07
+# Judge: rodar-mobile, 2026-11-28 12:33
 
-Gatilho: push na main de rodar-mobile 91ad99e por HenryFacens. Commit avaliado: 91ad99e.
+Gatilho: push na main de rodar-mobile cd9f62e por HenryFacens. Commit avaliado: cd9f62e.
 
-**Nota do repo: 12 / 20** (H1+H2)
+**Nota do repo: 13 / 20** (H1+H2)
 
-Faltam 2d22h para 30/11 às 23h59 (UTC−3). Eliminatórios checáveis por repo: 0 FALHAS, 3 RISCOS (demo fora do ar, vídeo ausente, voz real provavelmente quebrada no Dev Build). Nota anterior: 13/20 (commit `9d7cc33`).
+Faltam 2d11h para 30/11 às 23h59 (UTC−3). Eliminatórios checáveis por repo: 0 FALHAS, 2 RISCOS (a demo do README dá 404 e o vídeo de 3 min não existe). Nota anterior: 12/20 (commit `91ad99e`, 01:07 de hoje). Sobe 1 ponto porque a voz real agora tem prova em aparelho.
 
 ## Alertas
 
-- **RISCO S4 (novo, o mais urgente):** o link da demo no README, `https://rodarglobal.github.io/rodar-mobile/`, devolve **404 "Site not found · GitHub Pages"** (conferido 3 vezes nesta execução; `rodarglobal.github.io/rodar-web/` também dá 404). O `check-rules.sh` marcou "OK link de demo HTTPS" porque só confere se o link existe no texto, não se ele abre. O próprio `demo-pages.yml` avisa: "Precisa, uma vez: Settings → Pages → Source: GitHub Actions". Se o júri clicar hoje, cai numa página de erro do GitHub. Se o deploy só estiver em andamento por causa do push de 01:07, alguém precisa confirmar que o link abre.
-- **RISCO H1 (voz real provavelmente não funciona):** a migração para LiveKit trocou o `react-native-agora` por `@livekit/react-native` + `@livekit/react-native-webrtc`, mas o `app.config.ts` **não tem o plugin Expo do LiveKit** (`@livekit/react-native-expo-plugin`) nem o `@config-plugins/react-native-webrtc`, e não há pasta `android/` versionada. O README do `@livekit/react-native` exige `LiveKitReactNative.setup(...)` no `MainApplication.onCreate` do Android, "acima de qualquer outra inicialização do RN", e diz que no Expo quem faz isso é o plugin. Sem ele, o `expo prebuild` do Dev Build gera um app sem essa configuração de áudio. O próprio commit admite: "o fluxo real de voz (LiveKit) não pôde ser testado em dispositivo real". Hoje não há nenhuma prova de que o diferencial de acessibilidade (conversa por voz real) funciona neste commit. Isso precisa de um humano com o celular.
-- **RISCO S5:** o README não tem o link do vídeo de até 3 min. O lembrete continua na linha 38: `<!-- Vídeo de 3 min do Hack Brasil: incluir a linha aqui antes de 30/11. -->`. O `tour.mp4` (1 min) foi "gravado no modo Mock... voz simulada".
-- **Troca Agora → LiveKit: declarações em dia.** O README cita o LiveKit em "Dependências e componentes preexistentes" (`@livekit/react-native ^3.2.0`, `@livekit/react-native-webrtc ^150.2.0`, `livekit-client ^2.25.0`), em "O que é simulado" (`LiveKitVoiceSession` com fallback para Mock), nas variáveis (`EXPO_PUBLIC_VOICE_MODE=livekit`), nos endpoints e nas decisões técnicas. Não sobrou nenhum `react-native-agora`, `AgoraVoiceSession` nem `voice.agora*` no código, nos locales ou na documentação. A Agora só aparece como origem histórica (hackathon UNMUTE by Agora), o que é coerente com X1/X2. Também saíram dos locales as strings "GPT-Live" e "agent-server" que o score anterior apontou.
-- **STATUS desatualizado:** `repos/rodar-mobile/STATUS.md` (commit `28e1569`, 25/11) dá como **Ok** a "Conversa por voz em tempo real: `AgoraVoiceSession` (`react-native-agora`)". Esse código foi removido neste commit. O STATUS também lista como entregue o "Whisper local (`whisper.rn`, `ggml-small`)", que já não existe: o README diz que o time decidiu não rodar modelo no aparelho, e o áudio é transcrito no servidor. Os números também mudaram: o STATUS fala em 86 testes e o código tem **130**. Falta rodar `/registrar rodar-mobile`.
-- **README com número desatualizado:** a linha 34 diz "109 no mobile" e "554 testes". Neste commit são **130** no mobile (a favor do time, mas o júri que contar não vai bater). A linha 452 ainda fala da "tag `v0.1.0-entrega` quando a entrega for fechada", que não existe.
+- **RISCO S4 (continua, é o mais urgente):** o link "Abrir o app no navegador" do README (linhas 31 e 261), `https://rodarglobal.github.io/rodar-mobile/`, ainda devolve **404 "Site not found · GitHub Pages"** (conferido por `curl` nesta execução). O `check-rules.sh` marca "OK link demo HTTPS" porque só confere se o link está no texto, não se ele abre. A mesma versão simulada do app responde em `https://rodar-web-beta.vercel.app/mobile-web` (HTTP 200, só conferi o status, não a tela). Resolver tem duas saídas: ativar Settings → Pages → Source: GitHub Actions e rodar de novo o `Demo (GitHub Pages)`, ou trocar o link do README pelo do Vercel. O júri não instala nada (item 7.4). Se clicar hoje, cai numa página de erro do GitHub.
+- **RISCO S5:** o README não tem o link do vídeo de até 3 min. O lembrete continua na linha 38 (`<!-- Vídeo de 3 min do Hack Brasil: incluir a linha aqui antes de 30/11. -->`). O único vídeo do repo é o `tour.mp4` (1 min), gravado no **modo Mock, com voz simulada**.
+- **O risco da voz real caiu (era RISCO H1 no score anterior).** O commit `7ac6503` traz um e2e no celular ([`docs/E2E-CELULAR.md`](https://github.com/rodarglobal/rodar-mobile/blob/main/docs/E2E-CELULAR.md), `scripts/e2e/celular.py`). Ele rodou num Galaxy A15 com Android 14, Dev Build, voz LiveKit real e backend local, e passou 20 de 20 etapas, todas feitas por voz. Isso responde à dúvida sobre o setup nativo do LiveKit, que o `app.config.ts` continua sem declarar como plugin: o Dev Build funcionou. O teste também achou e corrigiu dois defeitos reais: a conversa caía a cada fala proativa (`8d52a95`, com teste) e a estadia final ficava atrasada na tela (`4bd8793`). A prova vale para o time, não para o júri. O relatório de execução fica numa pasta ignorada pelo git, e o que está versionado são o documento e 4 capturas JPG. Sem vídeo, o júri não vê a voz real.
+- **STATUS desatualizado:** `repos/rodar-mobile/STATUS.md` (commit `55935a9`) se contradiz em quatro pontos:
+  - na última linha, diz que "a migração para LiveKit **não foi testada em dispositivo real**", mas a seção 2 do mesmo arquivo dá a voz como Ok com o e2e 20/20;
+  - fala em "136 testes" e em "575 (318 + 127 + 130)", enquanto o código tem **140** e o README diz 724 (438 + 146 + 140);
+  - lista "demo pública no GitHub Pages" em "O que já está entregue", mas a seção 1 do próprio STATUS a marca como 404;
+  - só sobre o README: na seção *O que é simulado* (linha 376), o README ainda diz que o backend "ainda não valida" o token do Keycloak, e o STATUS diz que a autorização é Ok (não reconferi no backend).
+  Falta rodar `/registrar rodar-mobile`.
+- **Higiene (não é eliminatório):** `scripts/e2e/__pycache__/celular.cpython-312.pyc` está versionado. O commit `55935a9` adiciona `buffer@6` "sem import no código". Nenhum dos dois pesa na nota, mas um júri que olha o diff nota.
 
 ## Saída de `sh scripts/check-rules.sh ../rodar-mobile` (resumo)
 
-- X1 OK (primeiro commit em 22/11/2026 04:22) · X4 OK (público, não fork) · X3 OK (LICENSE) · X6 OK (sem `.env`, sem padrão de credencial) · X7/X8 OK (main em dia com o remote) · Prazo OK (faltam 2d22h).
-- S4/S5: execução, dependências, link de demo HTTPS (só a presença), simulado e terceiros OK. **RISCO:** sem link do vídeo de até 3 min.
-- Resultado: **0 FALHAS, 1 RISCO.** Esta avaliação acrescenta 2 RISCOS que o script não vê: a demo dá 404 e a voz real não tem o setup nativo.
+- X1 OK (primeiro commit em 22/11/2026 04:22) · X4 OK (público, não fork, criado 2026-11-22T04:25:28Z) · X3 OK (LICENSE) · X6 OK (sem `.env` versionado, sem padrão de credencial) · X7/X8 OK (main em dia com o remote) · Prazo: faltam 2d11h.
+- S4/S5: instruções de execução, dependências, link de demo HTTPS (só a presença no texto), simulado e terceiros OK. **RISCO:** README sem link do vídeo de até 3 min.
+- Resultado: **0 FALHAS, 1 RISCO.** Esta avaliação acrescenta 1 RISCO que o script não vê: o link da demo dá 404.
 
-## Checks da CI (rodados aqui no commit 91ad99e)
+## Checks da CI (rodados aqui no commit cd9f62e)
 
 | Check | Resultado |
 |---|---|
-| `npm test` (Vitest) | **130 passaram**, 19 arquivos, 3,2 s |
+| `npm test` (Vitest) | **140 passaram**, 20 arquivos, 2,7 s |
 | `npm run typecheck` | sem erros |
-| `npm run lint` | 0 erros, **0 avisos** (eram 46) |
+| `npm run lint` | 0 erros, 0 avisos |
+
+O `ci.yml` roda lint, typecheck e testes em cada push na main e em cada PR. O e2e no celular fica fora da CI, o que é declarado e justificado: ele precisa de um aparelho físico.
 
 ## Pontuação
 
 | # | Critério | Nota (0-10) | Justificativa |
 |---|---|---|---|
-| H1 | Execução técnica | 5 | O escopo do app continua completo no modo Mock: login, viagem, retirada por voz simulada, mapa, aviso a 8 km, check-in, fila com franquia e estadia (R$ 140 na captura), documentos e fila offline, com fallback para Mock quando falta módulo nativo, backend ou microfone (`livekitVoiceSession.ts`, linhas 116-126). Cai de 6 para 5 por três motivos. A demo linkada no README dá 404. O vídeo do repo é Mock, com voz simulada. E a voz real foi reescrita a 2 dias do prazo sem teste em aparelho e sem o plugin nativo que o LiveKit exige no Android. Pela rubrica, "caminho feliz ponta a ponta, vídeo mostra" vale 5-6. Hoje só o tour Mock mostra isso. |
-| H2 | Implementação técnica | 7 | Melhorou em qualidade: 130 testes (eram 98), incluindo `livekitRealtime.test.ts` (mapeamento de `lk.agent.state`, privacidade da transcrição, health), lint sem nenhum aviso e o contrato `VoiceSession`/`voiceFactory` mantido. A troca de provedor coube num commit só, o que mostra que a camada de voz está bem isolada. A sessão LiveKit é limpa: `registerGlobals` uma vez, `AudioSession` aberta e fechada, `lk.transcription` descartado por `VOICE_PRIVACY` e encerramento idempotente. Não sobe para 8 por três motivos. Falta o setup nativo do LiveKit (é uma integração mal usada até prova em contrário). `useTrip.ts` cresceu para 1510 linhas e `useVoice.ts` para 764. Os testes continuam sem cobrir hooks e telas. |
+| H1 | Execução técnica | 6 | Sobe de 5 para 6. O escopo do app está completo no modo Mock: login, viagem, retirada por voz, mapa, aviso a 8 km, check-in, fila com franquia e estadia, documentos e fila offline, com fallback para Mock quando falta módulo nativo. A voz real agora tem prova em aparelho: no e2e 20/20, a viagem foi da retirada à descarga por voz, com o CCO assumindo a Task e a estadia (R$ 405,00) vindo do backend. O teste ainda achou e corrigiu duas falhas. A rubrica de 7-8 pede "demo pública no ar", e o link da demo deste README dá 404. A voz real só rodou contra um backend local, com túnel `trycloudflare` que muda a cada reinício. E o único vídeo é Mock. A wake word e o GPS real seguem sem teste em aparelho, segundo o próprio STATUS. Hoje, a voz real só aparece para o júri em 4 capturas estáticas. |
+| H2 | Implementação técnica | 7 | São 140 testes (eram 130), e os novos cobrem `agentParticipant`, `backendSync`, `drivingMode`, `geo` e comandos de voz. Typecheck e lint estão limpos. O contrato `VoiceSession`/`voiceFactory` segue isolado. O e2e (`celular.py`, só com a biblioteca padrão do Python + adb) é uma integração não trivial e bem usada: valida o caminho microfone → WebRTC → LiveKit → STT → LLM → ferramenta no backend, confere pelo estado do backend e não pela tela, e evita ligação PSTN real. A regra extraída em `agentParticipant.ts` é pequena, documentada e testada. Não sobe para 8: `useTrip.ts` continua crescendo (1549 linhas, eram 1510) e `useVoice.ts` tem 768; os hooks e as telas seguem sem teste; o `app.config.ts` não declara o plugin Expo do LiveKit, o que deixa o build nativo dependente de um passo que não está documentado como tal; e há um `.pyc` e uma dependência sem uso versionados. |
 | H3 | Impacto | — | Avaliado no projeto. |
 | H4 | Comunicação | — | Avaliado no projeto. |
-| | **Total** | **12/20** | |
+| | **Total** | **13/20** | |
 
 ## Eliminatórios
 
@@ -46,24 +52,24 @@ Faltam 2d22h para 30/11 às 23h59 (UTC−3). Eliminatórios checáveis por repo:
 | X1 | Repo público, criado depois de 04/11 21h, sem fork | OK | Primeiro commit em 22/11/2026. A origem no UNMUTE by Agora (21 e 22/11) está declarada no README |
 | X3 | Licença | OK | MIT |
 | X4 | Público até 15/12 | OK | Hoje é público. Manter assim até 15/12 |
-| X6 | Sem dados pessoais reais | OK | O diff do commit não traz telefones, e-mails nem CPF. Os perfis são declarados como fictícios |
-| — | Segredo no git | OK | Nenhum `.env` versionado. O `.env.example` só tem os nomes das variáveis |
-| — | Mocks e terceiros declarados no README | OK | O LiveKit já aparece em "Dependências" e em "O que é simulado". A Agora só aparece como histórico |
-| S4 | Link da demo no README | **RISCO** | O link existe, mas devolve 404 ("Site not found") |
+| X6 | Sem dados pessoais reais | OK | O e2e usa e-mails fictícios (`marina@rotasul.test`, `cco@avisai.test`), e as capturas do e2e são do app com dados de demonstração. Nenhum telefone ou CPF no código. Um e-mail corporativo de autor aparece no metadado dos commits, o que é normal no git e não está na demo |
+| — | Segredo no git | OK | Nenhum `.env` versionado, só o `.env.example` com nomes. O `celular.py` pega o token pela API (`/auth/sso`) e não tem chave no código |
+| — | Mocks e terceiros declarados no README | OK | LiveKit em "Dependências" e em "O que é simulado". O e2e declara voz sintética, GPS simulado e backend local |
+| S4 | Link da demo no README | **RISCO** | O link existe, mas dá 404. Alternativa no ar: `rodar-web-beta.vercel.app/mobile-web` (200) |
 | S5 | Link do vídeo no README | **RISCO** | Ausente. O lembrete está na linha 38 |
 
 ## Maior retorno
 
-1. **Pôr a demo no ar de verdade.** Ativar Settings → Pages → Source: GitHub Actions nos dois repos, rodar de novo o `Demo (GitHub Pages)` por `workflow_dispatch` (não precisa de commit) e confirmar que `rodarglobal.github.io/rodar-mobile/` abre no celular. Isso fecha o RISCO S4: H1 5→6 = +1.
-2. **Fazer a voz LiveKit funcionar no celular e gravar a prova.** Adicionar `@livekit/react-native-expo-plugin` e `@config-plugins/react-native-webrtc` ao `plugins` do `app.config.ts`, gerar o Dev Build, testar uma conversa de ponta a ponta (wake word "Ei AvisAI", o agente respondendo, check-in por voz) e pôr esse trecho no vídeo de 3 min, com o link na linha 38 do README. Se isso falhar até 29/11, voltar para o modo que funciona e declarar a voz real como "em teste". H1 6→7 = +1. É também a prova de acessibilidade de que H3 e H4 dependem no projeto.
-3. **Alinhar os números e as promessas do README:** 130 testes no mobile (e não 109), remover a frase da tag `v0.1.0-entrega` e rodar `/registrar rodar-mobile` para o STATUS deixar de citar Agora e Whisper. Não muda a nota sozinho, mas evita que o júri perca a confiança ao conferir. Se sobrar tempo, quebrar `useTrip.ts` e escrever 2 ou 3 testes de hook: H2 7→8 = +1.
+1. **Consertar o link da demo hoje.** Ativar a Pages (Settings → Pages → Source: GitHub Actions) e rodar o workflow por `workflow_dispatch`, sem commit. Se não der, trocar o link das linhas 31 e 261 pelo `https://rodar-web-beta.vercel.app/mobile-web` e abrir no celular para conferir que o app aparece. Fecha o RISCO S4: H1 6→7 = +1.
+2. **Gravar o vídeo de 3 min com o trecho da voz real e pôr o link na linha 38.** O e2e já provou que funciona: basta filmar a tela do A15 numa rodada (retirada, chegada e descarga por voz, com a estadia em R$ no fim) e encaixar esse trecho no vídeo do projeto. Fecha o S5 e transforma uma prova interna em algo que o júri vê. Também sustenta H1 7 (sem vídeo, a nota volta para 6 se a demo cair) e é a prova de acessibilidade de que H3 e H4 dependem no projeto.
+3. **Arrumar o que o júri confere e quebrar um pedaço de `useTrip.ts`.** Na parte de higiene, sem efeito na nota: tirar o `.pyc` e o `buffer` sem uso, declarar `@livekit/react-native-expo-plugin` no `app.config.ts` (ou documentar no README como o Dev Build configura o LiveKit), corrigir a linha 376 sobre o Keycloak e apagar a frase da tag `v0.1.0-entrega` (linha 466) ou criar a tag. Depois rodar `/registrar rodar-mobile`. Se sobrar tempo, extrair de `useTrip.ts` a parte de GPS e estadia como função pura, com 2 ou 3 testes: H2 7→8 = +1.
 
 Tudo isso até 30/11 às 23h59. De 01/12 a 12/12 o repo fica congelado (X8): nenhum commit.
 
 ## Observações
 
-- O `node_modules/` foi instalado aqui (`npm ci --ignore-scripts`) só para rodar os checks. Está no `.gitignore` e não afeta o repo.
-- O commit chegou à main pelo `dev` (`da468ad`, `a221970`). O histórico tem merge commits, e não squash, então os trailers do roadmap estão preservados.
-- Não testei a disponibilidade do GitHub Pages pelo `gh` (sem token nesta CI). O 404 veio de `curl` com o corpo "Site not found · GitHub Pages".
-- O README fala em "cancelamento de ruído da cabine prontos" no LiveKit. No LiveKit, o cancelamento de ruído depende do plugin do agente no backend. Este repo não tem como provar isso, e a afirmação não pesa na nota.
-- Voz, wake word e GPS não foram testados em aparelho nesta avaliação: precisa de humano.
+- O `node_modules/` foi instalado aqui (`npm ci --ignore-scripts`) só para rodar os checks. Ele está no `.gitignore`.
+- O e2e não foi reexecutado nesta avaliação (não há aparelho na CI). Os 20/20 vêm do documento e das capturas versionadas, e os commits de correção que o teste gerou (`8d52a95`, `4bd8793`) têm testes unitários que passam aqui.
+- O README agrega números dos outros repos (438 no backend, 146 no web). Não os conferi: fora do escopo deste modo.
+- A escolha de manter a ligação de aproximação (R2) incondicional, por causa da decisão do TJMT, está bem registrada em `decisoes.md`. A afirmação jurídica não foi conferida e não pesa na nota.
+- A wake word, o GPS real e a voz com ruído de cabine continuam sem teste em aparelho: precisam de um humano.
