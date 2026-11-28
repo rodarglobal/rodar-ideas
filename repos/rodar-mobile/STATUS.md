@@ -1,6 +1,6 @@
 # rodar-mobile: o que falta, contra o que prometemos
 
-28/11/2026 · commit verificado: `499981c` (local, não enviado ainda para o remoto de [rodarglobal/rodar-mobile](https://github.com/rodarglobal/rodar-mobile); base `abe0ce7`).
+28/11/2026 · commit verificado: `55935a9` ([rodarglobal/rodar-mobile](https://github.com/rodarglobal/rodar-mobile), `main`).
 
 **O que prometemos** está em [`ADR-0001`](../../docs/adr/0001-integracao-setup-e-tres-dores.md), [`ideas/rodar.md`](../../ideas/rodar.md), [`ideas/demora-em-docas/descoberta.md`](../../ideas/demora-em-docas/descoberta.md), [`RODAR-CONTEXT.md`](../../RODAR-CONTEXT.md), no deck e nas regras de [`HACKATHON.md`](../../HACKATHON.md). Relatórios dos outros repos: [`rodar-backend`](../rodar-backend/STATUS.md) e [`rodar-web`](../rodar-web/STATUS.md).
 
@@ -10,17 +10,19 @@ O app é onde mora o **diferencial de acessibilidade**: o motorista fala, não d
 - Revisei todas as branches/PRs abertas do repositório (mescladas ou descartadas conforme o conteúdo), sincronizei `main`↔`dev` e apaguei as branches obsoletas do remoto.
 - Migrei a voz real de **Agora para LiveKit** (o `rodar-backend` migrou 100% para LiveKit; a integração `react-native-agora` do app ficou incompatível com o contrato atual) e conferi o contrato HTTP/voz contra o backend (`schemas.py`, `agentes.py`, `compat.py`, `main.py`).
 - Li o código (`src/features/voice`, `src/services`, `src/pages`) e o README.
+- **Rodei o e2e no celular** (`7ac6503`, [`docs/E2E-CELULAR.md`](https://github.com/rodarglobal/rodar-mobile/blob/main/docs/E2E-CELULAR.md)): Samsung Galaxy A15 (Android 14), Dev Build pelo Metro, voz LiveKit real e backend local. `scripts/e2e/celular.py` dirige o app por adb e fala com o agente pelo alto-falante do computador, com TTS do LiveKit Inference captado pelo microfone do celular. A viagem inteira foi feita por voz (retirada, relatório inicial, aproximação, chegada, check-in e descarga), e o CCO assumiu a Task pela API: **20 de 20 etapas**. Conferi no painel web (modo API) a viagem `descarregada` com estadia de R$ 405,00 e a linha do tempo das falas.
+- O e2e achou e corrigiu dois defeitos do app: (1) a voz caía a cada fala proativa do backend, porque a saída do participante `rodar-control-…` era tratada como saída do agente (`8d52a95`, `features/voice/rules/agentParticipant.ts`); (2) a estadia ficava no último tique do contador depois da descarga, em vez do valor final que vem no evento `descarga` (`4bd8793`). No backend, achou o agente antigo preso na sala e o alerta crítico falso para "sem avaria" (ver o STATUS do backend).
 - Rodei os checks do CI localmente:
 
 | Check | Resultado |
 |---|---|
-| `npm test` (Vitest) | **136 passaram** em 19 arquivos |
+| `npm test` (Vitest) | **140 passaram** em 20 arquivos |
 | `npm run typecheck` | Sem erros |
 | `npm run lint` | Sem erros, **0 avisos** |
 
 Não reconferi os números de teste do backend e do web nesta passada (ficaram como estavam no README do mobile: 318 e 127); o total do README do mobile foi corrigido para **575** (318 + 127 + 130).
 
-**O que não testei:** o app num celular ou em Dev Build real. A migração para LiveKit (`@livekit/react-native`), a wake word, o GPS real e a gravação da fala sem rede não puderam ser exercitados num dispositivo — só por tipo, lint e teste unitário (mocks). Também não testei o login via Keycloak (OIDC+PKCE) nem o modo direção visualmente.
+**O que não testei:** a wake word, o GPS real do aparelho e a gravação da fala sem rede num dispositivo (o e2e usa o GPS simulado do backend e abre a voz tocando na esfera). Também não testei o login via Keycloak (OIDC+PKCE), a voz com ruído de cabine nem o e2e contra a AWS pública (só contra o backend local).
 
 Legenda:
 - **Bloqueia:** ameaça a submissão ou o primeiro desempate (H1).
@@ -33,12 +35,12 @@ Legenda:
 | # | O que falta | Por que importa | Esforço |
 |---|---|---|---|
 | 1 | **Gravar o vídeo de 3 min do Hack Brasil** e colar o link no README (linha com o comentário `<!-- Vídeo de 3 min... -->`): voz pelo LiveKit, wake word e um aviso com a conversa fechada | O júri não instala nada. A demo web ([rodarglobal.github.io/rodar-mobile](https://rodarglobal.github.io/rodar-mobile/)) e o tour (`docs/assets/readme/tour.mp4`) já existem, mas são do modo Mock; falta o vídeo com o app real e a voz LiveKit | Médio (precisa do backend no ar e de um Dev Build/APK) |
-| 2 | **Testar a migração para LiveKit num Dev Build real** | A sessão de voz (`LiveKitVoiceSession`, `@livekit/react-native`) só foi validada por tipo/lint/teste unitário com mocks; nunca rodou contra um `Room` LiveKit de verdade, num dispositivo | Médio–Alto (precisa de APK/Dev Build + backend com LiveKit configurado) |
+| 2 | ~~Testar a migração para LiveKit num Dev Build real~~ **Feito em 28/11** | O e2e no celular passou 20 de 20 com a voz LiveKit real ([`docs/E2E-CELULAR.md`](https://github.com/rodarglobal/rodar-mobile/blob/main/docs/E2E-CELULAR.md)). Falta mostrar isso no vídeo (item 1) | — |
 | 3 | **Criar a tag `v0.1.0-entrega`** quando a entrega for fechada (README linha final) | O Hack Brasil avalia o último commit até 30/11 23h59; a tag é só decorativa, mas o README promete criá-la | Baixo |
 | 4 | **Um teste rápido de voz em cabine real** (ruído do motor, rádio, sotaque) | É a promessa central de acessibilidade, e nunca foi testada fora da mesa | Médio |
 | 5 | **Prova da espera para o próprio motorista** (compartilhar o resumo da estadia) | O `RODAR-CONTEXT.md` diz que "a prova é dele também"; hoje ele vê o tempo, mas não leva nada consigo | Baixo a médio |
 
-Se só der para fazer dois, faça 1 e 2 — o vídeo e um teste real da voz LiveKit são o maior risco restante (ver "Bloqueia" abaixo).
+Se só der para fazer um, faça o 1: a voz LiveKit já rodou no aparelho (e2e 20/20), e o vídeo é o maior risco restante.
 
 ---
 
@@ -50,13 +52,13 @@ Se só der para fazer dois, faça 1 e 2 — o vídeo e um teste real da voz Live
 | APK para download | **Promessa (opcional)** | O README ensina a gerar `build/avisai-dev-debug.apk`, mas não há APK publicado (o `.apk` está no `.gitignore`) | Não priorizado; o júri não é obrigado a instalar |
 | Links da demo e do vídeo no README | **Parcial** | Demo web e tour (1 min) já estão linkados no topo do README; falta só o vídeo de 3 min do Hack Brasil (comentário `<!-- Vídeo de 3 min... -->` ainda no README) | Vídeo com o app real (voz LiveKit, wake word) ainda não gravado |
 | Conexão com o backend | **Parcial** | Feita pela URL de um túnel `trycloudflare.com` colada no app, que muda a cada reinício do backend | Não há backend publicado com URL fixa (ver o relatório do backend) |
-| Qualidade (CI, testes, tipos) | **Ok** | Conferido acima (130 testes, typecheck e lint sem erros/avisos) | — |
+| Qualidade (CI, testes, tipos) | **Ok** | Conferido acima (140 testes, typecheck e lint sem erros nem avisos) e e2e no celular com voz real, 20 de 20 (`scripts/e2e/celular.py`, fora da CI porque precisa de aparelho) | — |
 
 ## 2. Acessibilidade: o diferencial
 
 | Promessa | Estado | Evidência | Por que falta |
 |---|---|---|---|
-| Conversa por voz em tempo real | **Parcial** | `LiveKitVoiceSession` (`@livekit/react-native` + `livekit-client`, migrado de Agora porque o backend passou a usar LiveKit): entra na sala via `Room.connect`, mapeia `lk.agent.state` para o estado visual, usa `ActiveSpeakersChanged`/`audioLevel` para volume, barge-in tratado pelo próprio agente, Mudo e Encerrar | Reescrita nesta sessão só por tipo/lint/teste unitário; **nunca rodou contra um `Room` LiveKit real num dispositivo** |
+| Conversa por voz em tempo real | **Ok** | `LiveKitVoiceSession` (`@livekit/react-native` + `livekit-client`): entra na sala via `Room.connect`, mapeia `lk.agent.state` para o estado visual, usa `ActiveSpeakersChanged`/`audioLevel` para volume, barge-in tratado pelo próprio agente, Mudo e Encerrar. **Rodou num Samsung A15 em 28/11** (e2e 20/20): WebRTC nativo, agente na sala `rodar-rota-2` e todas as etapas da viagem por voz. A queda a cada fala proativa foi corrigida em `8d52a95` | Sem teste com ruído de cabine real (item 4 do resumo) |
 | Começar sem tocar na tela | **Parcial** | Wake word "Ei AvisAI" (`services/wakeWord.ts`). Só no Android e no Dev Build; usa o reconhecimento do Google **com internet** (o modo offline foi desligado porque devolvia texto vazio no Galaxy A17); **pausa com o app em segundo plano** | Limite do reconhecimento de fala do Android |
 | Não tocar na tela dirigindo | **Ok** | Comandos por voz abrem telas, documentos, Waze e recados. Telas de leitura **só abrem com o caminhão parado** | — |
 | Avisos sem conversa aberta | **Ok** | `aviso_motorista` pelo `/ws`, lido com `expo-speech` (voz local) | — |
