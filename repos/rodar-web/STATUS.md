@@ -24,7 +24,7 @@ Entre `bac015f` e `70a2414`, 7 commits novos:
 | `npm run typecheck` | Sem erros (reconferido em `18f0e2a` e `70a2414`) |
 | `npm run lint` | **Sem erros, 0 avisos** (reconferido em `18f0e2a` e `70a2414`) |
 | `npm run build` | Ok em `adea4d5`. `OperatorPage` e outros chunks passam de 500 kB, mas são carregados sob demanda (mesmo aviso de sempre) — não reconferido em `042e3d1` |
-| `npm run test:e2e` (Playwright) | **1 passou**, 0 falharam em `adea4d5` — login na Demo → painel → troca de idioma → logout — não reconferido em `042e3d1` |
+| `npm run test:e2e` (Playwright) | **1 passou** em `f7c559f`+1 (local) — estava **falhando na CI desde `70a2414`**: a Demo passou a abrir em `/dashboard/mobile-demo` e o smoke esperava `/dashboard`. Corrigido: o teste entra no painel pela aba Monitoramento |
 
 Não reconferi a fundo as entregas de produto anteriores a `e6b1683` (itens 4 e 5 do resumo abaixo, exportação por entrega e tela de integrações): seguem como no relatório de 27/11.
 
