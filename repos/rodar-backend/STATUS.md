@@ -12,6 +12,8 @@
 - Suíte: **435 testes** (eram 425) e `ruff check .` limpo. README alinhado: 721 no total (435 + 146 + 140), em `73f69bd`.
 - Observado, sem correção: com o CCO sem responder, o terceiro nível do escalonamento faz uma **ligação real pelo Twilio** no backend local (`decisao_agente` "Tentar ligação PSTN pelo Twilio"), e as mensagens misturam "3 tentativas" (escalonamento da Task) com "Tentativa N de 5" (lembretes do chamado). O e2e assume a Task logo após a chegada para não ligar a cada rodada.
 
+**Ligação real ao operador, 28/11 (13h):** o número do operador no `.env` local estava sem o 9 (12 dígitos), e as três chamadas Twilio do dia falharam (`failed`, 0 s) enquanto o backend registrava "Chamada PSTN iniciada". Corrigido o número (local) e o código (`66e13fb`): o backend acompanha o status no Twilio e cai no fallback RTC quando a chamada falha. Validado com ligação real nos dois caminhos: o celular do usuário tocou e foi atendido (`atendida no telefone`); com número inválido, o fallback tocou e foi atendido em `/dashboard/operator` (rodar-web `e284908`). **Não conferido:** o segredo do Twilio na AWS, que pode ter o mesmo número sem o 9. 441 testes, `ruff` limpo.
+
 **O que prometemos** está em [`ADR-0001`](../../docs/adr/0001-integracao-setup-e-tres-dores.md), [`ideas/rodar.md`](../../ideas/rodar.md), [`ideas/demora-em-docas/descoberta.md`](../../ideas/demora-em-docas/descoberta.md), [`RODAR-CONTEXT.md`](../../RODAR-CONTEXT.md), no deck e nas regras de [`HACKATHON.md`](../../HACKATHON.md).
 
 **Como conferi:**
