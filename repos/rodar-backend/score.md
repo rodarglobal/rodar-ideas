@@ -1,44 +1,49 @@
-# Judge: rodar-backend, 2026-11-28 09:30
+# Judge: rodar-backend, 2026-11-28 12:23
 
-Gatilho: push na main de rodar-backend 09e6a6b por HenryFacens. Commit avaliado: 09e6a6b.
+Gatilho: push na main de rodar-backend 73f69bd por HenryFacens. Commit avaliado: 73f69bd.
 
-**Nota do repo: 18 / 20** (H1+H2) · Eliminatórios: 0 FALHAS, 2 RISCOS · Prazo: faltam 2d14h para 30/11 23h59 · Variação: **0** (era 18/20 em `a51e4e3`)
+**Nota do repo: 18 / 20** (H1+H2) · Eliminatórios: 0 FALHAS, 2 RISCOS · Prazo: faltam 2d11h para 30/11 23h59 · Variação: **0** (era 18/20 em `09e6a6b`)
 
-Desde a rodada anterior (`a51e4e3`) entrou 1 commit, **`09e6a6b` (docs(evidence), 2 arquivos, +9/−3)**. Ele não toca em `backend/`, na CI nem na infra. Mexe só na linha "Ver sem instalar nada" do README e num parágrafo de `evidence/validacao.md`. Resolve dois dos alertas da rodada anterior, mas nenhum dos que travam o 10.
+Desde a rodada anterior (`09e6a6b`) entraram 3 commits:
+- **`aaab76a` fix(livekit):** `LiveKitGateway.remove()` passa a usar `api.RoomParticipantIdentity`. Antes usava `api.RemoveParticipantRequest`, que não existe na livekit-api 1.x, e por isso o agente de uma sessão encerrada ficava na sala respondendo com a sessão vencida. Tem teste de regressão.
+- **`c256045` fix(alertas):** `classificar()` tira a negação antes de classificar a fala, para que "sem avaria" e "nenhum problema" deixem de virar alerta crítico ao CCO. Tem 9 casos parametrizados.
+- **`73f69bd` docs(readme):** o total de testes passa para 721 (435 no backend) e entra o link do e2e no celular (20 de 20 etapas).
+
+Os dois defeitos foram **achados num e2e real no celular**. Esse é o tipo de prova que o H1 pede, e mostra que o time testa em hardware de verdade, não só com fakes.
 
 **Conferido nesta rodada:**
-- Li o diff inteiro de `a51e4e3..09e6a6b`. Como não há mudança de código, não rodei os testes de novo. Continuam os 425 da rodada de `8b303db`.
-- Às 09h30 (-03), o `/health` em `https://d3fy4m7zwukr3x.cloudfront.net/health` devolveu `ok: true`, `banco_ok: true`, `llm_upstream: true` e `auth_obrigatoria: true`, com **`sha: "a51e4e3"`**.
-  - O deploy de `09e6a6b` provavelmente ainda estava rodando. Como os dois commits mexem só em documentação, o código no ar é o mesmo do HEAD.
-- O painel `https://rodar-web-beta.vercel.app/login` responde 200.
-- **O exagero do README foi corrigido.** A frase agora diz "3 de 4 rodadas em 34/34, 1 em 33/34". Também deixou de dizer que a 5e é determinista: diz que ela "ainda falha 1 de 4 vezes" e explica por quê. Agora o README bate com a evidência.
-- **O `TypeError` em `GET /ligacoes` foi investigado.** Segundo `evidence/validacao.md`, os logs do CloudWatch mostram as 22 chamadas da janela com status `200` e nenhum `5xx`. Isso descarta a hipótese de a API ter falhado na mão do júri.
-  - O próprio arquivo admite que o script não confere o status antes de ler o corpo. Essa fragilidade é da ferramenta de validação, não do produto.
-  - Não vi os logs, só o que o arquivo relata. A afirmação é verificável e específica, então a aceito.
-- Conferi `ocorrencias.py:137` (`_FILA_NA_DOCA = r"\bfila\b|..."`) e `tasks.py:283-291`. **As duas lacunas da fila continuam no código, sem teste.**
-- README linha 44: o vídeo de 3 min continua como placeholder (`<!-- Vídeo de 3 min do Hack Brasil: incluir a linha aqui antes de 30/11. -->`).
+- Li o diff inteiro de `09e6a6b..73f69bd`. Os dois fixes são pequenos, focados e vêm com teste.
+- Não rodei a suíte, porque o ambiente da CI do júri não tem pytest. Os 435 testes vêm do `STATUS.md` do time.
+- Rodei `classificar()` direto, sem pytest, para testar as bordas da regex de negação (ver *Alertas*).
+- Às 12h23 (-03), o `/health` em `https://d3fy4m7zwukr3x.cloudfront.net/health` devolveu `ok`, `banco_ok`, `llm_upstream` e `auth_obrigatoria` todos `true`, com **`sha: "09e6a6b"`**.
+  - O push foi às 12h21, então o deploy de `73f69bd` provavelmente ainda estava rodando.
+  - **Atenção:** por enquanto a correção do LiveKit não está no ar.
+- O painel `https://rodar-web-beta.vercel.app/login` respondeu 200.
+- `ocorrencias.py:137` (`_FILA_NA_DOCA`) e `tasks.py:283` estão iguais à rodada anterior: **as duas lacunas da fila continuam abertas**.
+- A linha 44 do README continua sendo o placeholder do vídeo.
 
 ## Alertas
 
-- **RISCO (S5), sem mudança: o README ainda não tem o link do vídeo de até 3 min.** A linha 44 é um comentário HTML de placeholder. Este é o único entregável deste repo ainda em aberto.
-- **As lacunas da correção da fila continuam sem mudança e sem teste:**
-  - **Atraso já fechado:** depois de um atraso fechado, "tem fila" cai no ramo `complemento` (`aberta is None`, `tasks.py:283`) e não passa por `deve_abrir_fila_separada`.
-  - **Negação:** `_FILA_NA_DOCA` casa com "não tem fila" e "sem fila". "Aqui não tem fila não" é uma fala comum de motorista, e o sistema abriria uma ocorrência de fila.
-- **A 5e ainda falha 1 em 4 vezes** porque o LLM não chama nenhuma ferramenta na primeira fala. Agora isso está declarado com honestidade no README, mas continua sendo uma falha que o júri pode ver.
-- **STATUS desatualizado:** `repos/rodar-backend/STATUS.md` ainda descreve `4d01768`.
-  - Ele cita 413 testes. São 425.
-  - Ele diz que a 5e está em 1/4 e a 5e2 em 0/4. A evidência atual dá 3/4 e 4/4.
-  - Ele ainda lista como risco o smoke com efeito colateral no OCOREN, que foi resolvido em `d8af042` (`dry_run`).
-  - Ele trata o falso positivo "beleza, obrigado" como item 1 em aberto.
-  - `decisoes.md` não registra o deploy por revision `:sha`, o `dry_run` nem a investigação do `TypeError` nos logs.
-  - Rodar `/registrar rodar-backend`.
+- **RISCO (S5), sem mudança: o README ainda não tem o link do vídeo de até 3 min** (linha 44, comentário HTML). É o único entregável deste repo ainda em aberto.
+- **Novo: a regex de negação de `c256045` engole problema real.** Testei direto:
+  - "não posso seguir porque quebrou" vira `aproximacao`/`info`.
+  - "não anda mais porque quebrou" também vira `info`.
+  - Motivo: `(?:\w+\s+){0,3}?` deixa até 3 palavras entre o "não" e a palavra-chave, e assim a negação alcança um verbo que não está negado.
+  - Um falso negativo num alerta crítico é pior que o falso positivo que o commit corrigiu.
+  - O estrago é limitado, porque o LLM ainda pode chamar `registrar_ocorrencia` pelo caminho das ferramentas. Ainda assim, o alerta direto ao CCO (`conversa.py:128`) se perde.
+  - Os testes cobrem só "sem problema, mas o pneu furou", em que a vírgula separa as orações. Não cobrem uma causa ligada por conjunção.
+- **Inconsistência: o mesmo commit trata negação nos alertas, mas não na fila.** `_FILA_NA_DOCA` ainda casa com "aqui não tem fila não", e o ramo `complemento` (`aberta is None`, `tasks.py:283`) ainda não passa por `deve_abrir_fila_separada`. A técnica nova está pronta para ser reaproveitada ali.
+- **A 5e ainda falha 1 em 4 vezes**, porque o LLM não chama ferramenta na primeira fala. Está declarado no README.
+- **O e2e no celular rodou contra o backend local, não contra a AWS.** O README diz isso só no link. Para o H1, a prova vale mais quando roda contra a demo pública.
+- **Observado no STATUS e sem correção:** o terceiro nível do escalonamento faz uma ligação PSTN real pelo Twilio. Se isso acontecer na demo pública com um número fictício (X6), é uma chamada para um número que pode existir. Confirme que `twilio_configurado: true` em produção não disca para `+5519900000002`.
+- O `STATUS.md` está em dia: cita `73f69bd`, os 435 testes e os dois fixes. Não há nada desatualizado.
 
 ## Pontuação
 
 | # | Critério | Nota (0-10) | Justificativa |
 |---|---|---|---|
-| H1 | Execução técnica | 9 | Mantém. A demo pública responde com banco, LLM e auth ligada. A evidência mostra 4 rodadas contra o CloudFront: 3d e 4c em 4/4, 5e em 3/4, 5e2 em 4/4, e a tentativa descartada agora tem explicação (sem 5xx nos logs). Não chega a 10 por dois motivos: a 5e ainda falha 1 vez em 4, e não há prova de voz com pessoas reais (ASR, barge-in), que o próprio arquivo reconhece. |
-| H2 | Implementação técnica | 9 | Mantém. Este commit não muda código. As barreiras para o 10 são as mesmas: as duas lacunas da fila sem teste e nenhuma avaliação do LLM versionada com taxa de acerto publicada. O script de validação que não confere o status HTTP é uma mancha pequena, agora declarada. |
+| H1 | Execução técnica | 9 | Mantém. A demo pública responde com banco, LLM e auth. A validação contra a AWS dá 3/4 e 4/4 nos fluxos frágeis, e agora há um e2e de 20/20 etapas num celular real, com voz real, que achou e corrigiu dois defeitos visíveis ao usuário (agente fantasma na sala e alerta crítico falso a cada check-in). Não chega a 10 por três motivos: a 5e ainda falha 1 em 4, o e2e foi local, e a regex nova cria um falso negativo em alerta crítico. |
+| H2 | Implementação técnica | 9 | Mantém. Os dois fixes são cirúrgicos, cada um com teste de regressão que explica o porquê. O teste do gateway confere o tipo real da livekit-api, o que é boa prática. As barreiras para o 10 continuam as mesmas: as lacunas da fila sem teste, a regex de negação com casos de borda sem cobertura e nenhuma avaliação versionada do LLM com taxa de acerto. |
 | H3 | Impacto | avaliado no projeto | Não pontuado aqui. |
 | H4 | Comunicação | avaliado no projeto | Não pontuado aqui. O link do vídeo falta no README. |
 | | **Total** | **18/20** | |
@@ -50,9 +55,9 @@ Desde a rodada anterior (`a51e4e3`) entrou 1 commit, **`09e6a6b` (docs(evidence)
 | X1 | Público, criado depois de 04/11 21h, sem fork | OK | Primeiro commit em 22/11/2026 |
 | X2 | Sem código anterior não público | OK, precisa de humano | Declarado no README |
 | X3 | Licença | OK | MIT |
-| X4 | Público até 15/12 | OK | Público e não é fork. O compromisso de manter a infra no ar até 15/12 está em `infra/README.md` |
-| X6 | Sem dado pessoal real | OK | `+5519900000002`, `+5511900000001` e os números de `test_auth.py` seguem o padrão sequencial `9000000xx`. Os e-mails usam o domínio `.test`. São fictícios. O commit novo não acrescenta nenhum dado pessoal |
-| Segredo no git | — | OK | Nenhum `.env`, `tfstate` ou `tfvars` real versionado. O commit é só documentação |
+| X4 | Público até 15/12 | OK | Público e não é fork. O compromisso de manter a infra no ar está em `infra/README.md` |
+| X6 | Sem dado pessoal real | OK | Os telefones seguem o padrão sequencial `9000000xx` e os e-mails usam `.test`. São fictícios. Os commits novos não acrescentam dado pessoal. Ver o alerta sobre a ligação Twilio real |
+| Segredo no git | — | OK | Nenhum `.env`, `tfstate` ou `tfvars` real versionado |
 | Mocks e terceiros | Declarados no README | OK | A seção "Simulado / pré-existente" continua completa |
 | Link da demo | README | OK | API no CloudFront: 200 com banco. Painel na Vercel: 200 |
 | Link do vídeo | README | RISCO | Ausente (placeholder na linha 44) |
@@ -60,34 +65,33 @@ Desde a rodada anterior (`a51e4e3`) entrou 1 commit, **`09e6a6b` (docs(evidence)
 Saída resumida de `sh scripts/check-rules.sh ../rodar-backend`:
 - **0 FALHAS e 2 RISCOS.**
 - Deram OK:
-  - X1 (primeiro commit em 22/11), X4 (público, não fork), X3 (LICENSE) e X7/X8 (main em dia).
-  - Em S4/S5: instruções, dependências, link da demo HTTPS e a declaração do que é simulado e de terceiros.
+  - X1, X3, X4 e X7/X8.
+  - Em S4/S5: instruções, dependências, demo HTTPS e a declaração do que é simulado e de terceiros.
   - Em X6: não há `.env` nem credenciais.
-- RISCO S5: o README não tem o link do vídeo de até 3 min.
+- RISCO S5: o README não tem o link do vídeo.
 - RISCO X6: telefones em `.env.example`, `settings.py`, `seed.py` e `test_auth.py`. Conferi e são fictícios.
-- Ficam para checagem humana: X2, X9, X10, S1 e S3-S6.
 
 ## Maior retorno
 
-1. **Link do vídeo de 3 min no README, na linha 44 ("Para o júri").**
-   - Fecha o último RISCO de entregável deste repo e é a base do H4 do projeto.
+1. **Link do vídeo de 3 min no README, na linha 44.**
+   - Fecha o último RISCO de entregável do repo.
    - **S5 RISCO→OK.** É o item mais barato e o único que pode custar a submissão.
-2. **Fechar as duas lacunas da fila, com um teste para cada uma, num commit pequeno em 29/11.**
-   - Fazer `deve_abrir_fila_separada` valer também no ramo `complemento`, para quando o atraso já foi fechado.
-   - Ignorar "não tem fila" e "sem fila" em `_FILA_NA_DOCA`.
-   - Depois, uma rodada de `validar_fluxos.py` contra o CloudFront para confirmar que nada regrediu.
-   - Junto com o item 3: **H2 9→10 = +1**. Sozinho, protege o H1 9 contra "aqui não tem fila não".
-3. **Avaliação do LLM versionada, com a taxa de acerto em `evidence/`.**
-   - Um conjunto pequeno de falas com a ferramenta e o campo esperados para cada uma: "tem fila", "não tem fila", "trânsito parado", "doca 2... não, doca 4", "beleza, obrigado" e o caso da 5e (a ferramenta chamada já na primeira fala).
-   - Rodar com o LLM real, por script ou job manual.
-   - Para um júri de dados/ML, é a prova de que o modelo é medido, e não só testado com fake. **H2 9→10 = +1**, junto com o item 2.
-   - De quebra, fazer o script conferir o status HTTP antes de ler o corpo da resposta.
+2. **Um commit pequeno em 29/11 que fecha a negação dos dois lados, com testes.**
+   - Em `alertas._NEGACAO`, impedir que a negação atravesse conjunção ("porque", "que", "mas"), ou reduzir a janela para 0-1 palavra. Testar com "não posso seguir porque quebrou".
+   - Reaproveitar a mesma negação em `_FILA_NA_DOCA`, para que "não tem fila" e "sem fila" não abram ocorrência.
+   - Aplicar `deve_abrir_fila_separada` também no ramo `complemento` de `tasks.py:283`.
+   - Depois, uma rodada de `validar_fluxos.py` contra o CloudFront.
+   - Protege o H1 9 e, junto com o item 3, leva o **H2 de 9 para 10 = +1**.
+3. **Avaliação do LLM e do classificador versionada, com a taxa de acerto em `evidence/`.**
+   - Um conjunto de falas com o resultado esperado para cada uma, incluindo as negações acima e a 5e.
+   - Rodar com o LLM real.
+   - Para um júri de dados/ML, é a prova de que o modelo é medido. **H2 9→10 = +1**, junto com o item 2.
+   - Bônus: repetir o e2e do celular contra a AWS pública, não contra o backend local, e citar o `sha`. **H1 9→10** fica possível se a 5e também estabilizar.
 
 ## Observações
 
-- **Este commit corrigiu exatamente o que foi pedido, e corrigiu bem.** O README ficou mais fraco que antes e agora bate com a evidência. A hipótese de 5xx foi conferida nos logs, não descartada no chute. Para um júri de dados/ML, essa consistência entre a frase e o dado vale mais que o 34/34.
-- A nota não sobe porque não houve mudança de código. Os dois pontos que faltam para o 20/20 estão no H2 (itens 2 e 3 acima), não em documentação.
-- Na próxima rodada, confira se o `/health` mostra `09e6a6b`. Às 09h30 ainda mostrava `a51e4e3`, o que é esperado com um deploy recém-disparado. Se continuar assim, o deploy contínuo travou.
-- A partir de 29/11, nada de pipeline nem Terraform. O item 2 é a última mudança de código razoável. Se não couber em 29/11, deixe como está.
-- Em 30/11, só três coisas: o link do vídeo, conferir que o `/health` mostra o último `sha` e uma rodada final de `validar_fluxos.py`. Não mexa na voz no último dia.
-- De 01/12 a 12/12 não pode haver commit (X8). A imagem no ar em 30/11 é a que o júri vê.
+- Achar bugs num e2e de hardware real e corrigi-los com teste no mesmo dia é exatamente o processo que um júri técnico quer ver. A nota só não sobe porque um dos fixes abriu uma borda nova.
+- Na próxima rodada, confira se o `/health` mostra `73f69bd`. Essa é a primeira rodada em que o deploy leva código de verdade (o fix do LiveKit), e não só documentação.
+- A partir de 29/11, nada de pipeline nem Terraform. O item 2 é a última mudança de código razoável. Se não couber em 29/11, deixe como está: o falso negativo é raro e o caminho do LLM cobre parte dele.
+- Em 30/11, só três coisas: o link do vídeo, o `/health` com o último `sha` e uma rodada final de `validar_fluxos.py`.
+- De 01/12 a 12/12 não pode haver commit (X8).
