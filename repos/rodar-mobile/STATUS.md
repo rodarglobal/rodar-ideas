@@ -48,7 +48,7 @@ Se só der para fazer um, faça o 1: a voz LiveKit já rodou no aparelho (e2e 20
 
 | Item | Estado | Evidência | Por que falta |
 |---|---|---|---|
-| Ver o app sem instalar | **Ok** | O app real do motorista está publicado em [rodarglobal.github.io/rodar-mobile](https://rodarglobal.github.io/rodar-mobile/) (modo Mock, `scripts/web-demo/build.sh`, workflow `demo-pages.yml` a cada push na `main`), mais o tour gravado (`docs/assets/readme/tour.gif`/`tour.mp4`) | A voz real (LiveKit) ainda não roda no navegador; a demo publicada é só o modo simulado |
+| Ver o app sem instalar | **Contradição** | O README linka [rodarglobal.github.io/rodar-mobile](https://rodarglobal.github.io/rodar-mobile/), que **dá 404** (conferido em 28/11 12h40: a Pages não está ativada e o `demo-pages.yml` falha no deploy). O mesmo app em modo simulado responde em `https://rodar-web-beta.vercel.app/mobile-web` (200). Tour gravado em `docs/assets/readme/tour.mp4` | Ativar a Pages (Settings → Pages → Source: GitHub Actions) ou trocar o link do README pelo `/mobile-web` |
 | APK para download | **Promessa (opcional)** | O README ensina a gerar `build/avisai-dev-debug.apk`, mas não há APK publicado (o `.apk` está no `.gitignore`) | Não priorizado; o júri não é obrigado a instalar |
 | Links da demo e do vídeo no README | **Parcial** | Demo web e tour (1 min) já estão linkados no topo do README; falta só o vídeo de 3 min do Hack Brasil (comentário `<!-- Vídeo de 3 min... -->` ainda no README) | Vídeo com o app real (voz LiveKit, wake word) ainda não gravado |
 | Conexão com o backend | **Parcial** | Feita pela URL de um túnel `trycloudflare.com` colada no app, que muda a cada reinício do backend | Não há backend publicado com URL fixa (ver o relatório do backend) |
