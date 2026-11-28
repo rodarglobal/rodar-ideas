@@ -1,57 +1,57 @@
-# Judge: rodar-backend, 2026-11-28 13:55
+# Judge: rodar-backend, 2026-11-28 17:25
 
-Gatilho: push na main de rodar-backend a68df4e por HenryFacens. Commit avaliado: a68df4e.
+Gatilho: push na main de rodar-backend bd28856 por HenryFacens. Commit avaliado: bd28856.
 
-**Nota do repo: 16 / 20** (H1+H2) · Eliminatórios: 0 FALHAS, 3 RISCOS · Prazo: faltam 2d10h para 30/11 23h59 · Variação: **-1** (era 17/20 em `66e13fb`)
+**Nota do repo: 16 / 20** (H1+H2) · Eliminatórios: 0 FALHAS, 3 RISCOS · Prazo: faltam 2d6h para 30/11 23h59 · Variação: **0** (era 16/20 em `a68df4e`)
 
-Desde a rodada anterior (`66e13fb`) entrou 1 commit, `a68df4e` feat(voz), com 9 arquivos e +353/-10 linhas:
-- **Operador por SIP com o agente falando.** Com `LIVEKIT_SIP_TRUNK_ID`, `chamadas_agente.ligar` disca o operador pelo trunk SIP para a sala onde o agente LiveKit conversa. A voz fixa do Twilio deixa de ser o primeiro nível. A cascata fica SIP com agente → Twilio PSTN → sala RTC no navegador. `acompanhar_sip` tem saída por tempo e cai no fallback quando ninguém atende. Isso fecha, para a perna SIP, a lacuna de "polling sem fim" apontada na rodada anterior.
-- **`POST /demo/sessao` e `DELETE /demo/sessao/{id}`.** A primeira reinicia a rota de demonstração (`DEMO_ROTA_ID=2`) e abre uma sessão real de motorista, com as ferramentas do app. O DELETE só encerra sessões dessa rota.
-- **`POST /demo/ligar`.** O agente liga por SIP para o celular que o visitante digita, e o visitante faz o papel do recebedor. Exige aceite e celular BR. Os limites são 1 ligação por número a cada 10 min, 3 por IP por hora e 20 por dia, e a chamada dura no máximo 180 s. No banco e nos eventos o número fica mascarado (`+55•••••0000`).
-- São 10 testes novos: 7 em `test_demo.py` e 3 de SIP em `test_chamada_twilio.py`. O README passa a falar em 745 testes, 453 deles no backend.
+Desde a rodada anterior (`a68df4e`) entrou 1 commit, `bd28856` feat(demo), com 8 arquivos e +245/-36 linhas:
+- **`POST /demo/tour`.** Cria uma sala LiveKit só do visitante (`rodar-tour-<hex>`) e despacha o agente em modo guia, passando `{"modo": "tour", "idioma"}` na metadata do despacho. O agente pede o celular por voz, narra o roteiro que a tela manda pelo canal `rodar.control` e responde dúvidas curtas. Não tem rota, ferramentas nem registro da conversa. Os limites são `DEMO_TOURS_POR_IP=10` por hora e `DEMO_TOUR_MAX_S=900`, depois do qual a sala é apagada.
+- **Refatoração do agente.** O tratamento do canal `rodar.control` sai do corpo de `voice_agent` e vira `_comando_fala` (validação pura, com teto de 600 caracteres no tour) e `_ouvir_falas`, que o fluxo do motorista e o tour passam a usar. A validação ficou mais estrita: o comando precisa ser um `dict` e `text` precisa ser `str` não vazio.
+- **Prompt do tour** em PT e EN (`prompts.tour_demo`), com uma lista fechada de fatos ("não invente outros números"): franquia de 5 h, Lei 11.442, Task e escalonamento.
+- **6 testes novos:** 3 em `test_demo.py` (token, despacho, sala única, 503 sem agente, 429 por IP, 422 para idioma desconhecido) e 3 em `test_voice_agent.py` (comandos válidos e recusados, instrução por idioma, roteiro nos dois idiomas).
 
-**Por que a nota cai, se a ideia é boa:** colocar o júri no papel do recebedor, recebendo a ligação no próprio celular, é a melhor resposta possível ao alerta principal da rodada anterior ("a ligação ao recebedor nunca chega a ninguém"). Mas o commit abre ao público uma endpoint que **liga para qualquer celular brasileiro**, e as proteções dela são contornáveis. Ela também grava a fala de quem atende num lugar que qualquer pessoa lê. E ainda não está no ar. O código é bom, mas o desenho de abuso tem dois furos concretos. Um jurado técnico (Palantir, C6) acha os dois em cinco minutos.
+**Por que a nota não muda:** o commit é limpo e bem testado, e a refatoração do canal de controle melhora o código existente. Para o júri que não instala nada, um guia por voz que conduz a Demo é um bom ganho de H1. Só que **nenhum dos furos de abuso da rodada anterior foi corrigido**, e a endpoint nova usa o mesmo `_ip()` contornável e **não tem teto global**. E agora `a68df4e` está em produção: `/demo/ligar` deixou de ser 404 e passou a ser 401, ou seja, está aberta a quem tiver um token, e o `/auth/sso` dá token sem senha. O risco que antes era de código passou a ser de produção.
 
 **Conferido nesta rodada:**
-- Li o diff inteiro de `66e13fb..a68df4e`, além de `api/demo.py`, `servicos/chamadas_agente.py`, `servicos/ligacoes.py:ligar`, `infra/auth.py:LimiteChamadas` e `api/deps.py:exigir_login`.
-- Às 13h55 (-03), o `/health` em `https://d3fy4m7zwukr3x.cloudfront.net/health` mostrou `ok`, `banco_ok`, `llm_upstream` e `auth_obrigatoria` todos `true`, com **`sha: "66e13fb"`**. O fix do Twilio da rodada anterior está em produção. `a68df4e` **ainda não está**: `POST /demo/ligar` devolve **404**. O `/health` não informa se o trunk SIP está configurado. Em `infra/envs/dev/secrets_app.tf:16`, `LIVEKIT_SIP_TRUNK_ID = ""` é o valor inicial, e o valor real está no Secrets Manager, que não vi.
-- `recebedor_modo` continua `"rtc"` e `ligar_recebedor_na_aproximacao` continua `true`. No fluxo do produto, fora da Demo, a ligação ao recebedor continua sem chegar a ninguém.
-- Não rodei a suíte, porque esta CI não tem pytest. Os testes novos usam `fake_livekit`, e nenhum disca de verdade.
+- Li o diff inteiro de `a68df4e..bd28856`, além de `api/demo.py` (`_ip`, `ligar_demo`, `tour_demo`) e de onde se grava `FALA_RECEBEDOR` (`conversa.py:125`, que não mudou).
+- Às 17h25 (-03), o `/health` em `https://d3fy4m7zwukr3x.cloudfront.net/health` mostrou `ok`, `banco_ok`, `llm_upstream`, `livekit_configurada`, `twilio_configurado` e `auth_obrigatoria` todos `true`, com **`sha: "a68df4e"`**. Sem token, `POST /demo/ligar` devolve **401** (antes era 404) e `POST /demo/tour` devolve **404**, porque `bd28856` ainda não estava no ar no momento da leitura, provavelmente com o deploy da CI em andamento. O `/health` continua sem informar se o trunk SIP está configurado.
+- `recebedor_modo` continua `"rtc"`. No fluxo do produto, fora da Demo, a ligação ao recebedor continua sem chegar a ninguém.
+- Não rodei a suíte, porque esta CI não tem pytest. Não fiz ligação nem abri tour: os dois gastam minutos pagos, e o tour pede o celular de quem testa.
 
 ## Alertas
 
-- **RISCO (X6 e abuso): `/demo/ligar` deixa qualquer pessoa fazer o agente ligar para o celular de um terceiro.**
-  - O `exigir_login` não é barreira, porque o `/auth/sso` não pede senha (está declarado no README). Basta um `curl` com qualquer e-mail para ter um token.
-  - O `aceite` é um booleano que o próprio cliente manda. Ele não prova que o número é de quem digitou.
-  - O limite por IP é contornável. `_ip()` (`api/demo.py:44`) usa o **primeiro** valor de `X-Forwarded-For`. O CloudFront acrescenta o IP real no fim desse cabeçalho, então o primeiro valor é o que o cliente quiser. O limite de "3 por IP por hora" não segura ninguém.
-  - O que resta são 1 ligação por número a cada 10 min e o teto global de 20 por dia. Ou seja, até 20 ligações por dia de um robô da RODAR para desconhecidos, com o nome da transportadora e do motorista do seed.
-- **RISCO (X6): a fala de quem atende fica legível sem login.**
-  - O número é mascarado, mas a transcrição não. A ligação da Demo abre uma `SessaoAgente` de papel `recebedor`, e `conversa.py:125` grava cada frase como `FALA_RECEBEDOR` na rota 2.
-  - Pelo README (linha 65), "as leituras (`GET`, SSE e WebSocket) seguem abertas". Quem atender e disser o próprio nome, o da empresa ou outra coisa fica com essa fala exposta em `/eventos`, `/cco/estado` e `/cco/stream` da rota de demonstração.
-  - É dado pessoal real de terceiro na demo pública, exatamente o que o item 6.9 proíbe.
-- **RISCO (H1 na avaliação): qualquer pessoa pode derrubar a Demo do júri.**
-  - O teto de 20 ligações por dia é **global**. Um visitante (ou um script com `X-Forwarded-For` trocado) gasta as 20 em poucos minutos, e o jurado que tentar depois recebe 429 "limite diário atingido".
-  - O mesmo vale para `/demo/sessao`. Com 10 por IP por hora, também contornável, cada chamada **reinicia a rota 2** (`rotas.reset`). Dois jurados ao mesmo tempo, ou um curioso, zeram a sessão um do outro no meio da conversa.
-  - O `LimiteChamadas` fica em memória: zera a cada deploy ou restart do ECS e se multiplica pelo `desired_count`.
-- **H1: a funcionalidade nova não está no ar** (404 às 13h55) e depende de um trunk SIP cuja configuração em produção não aparece em nenhum lugar verificável. Até haver uma ligação real registrada em `evidence/` com o `sha`, ela conta como promessa.
-- **RISCO (S5), sem mudança: o README ainda não tem o link do vídeo de até 3 min** (linha 44, comentário HTML).
+- **RISCO (X6 e abuso), sem mudança e agora em produção: `/demo/ligar` deixa qualquer pessoa fazer o agente ligar para o celular de um terceiro.**
+  - A endpoint está no ar (401 sem token). Como o `/auth/sso` não pede senha, conseguir um token é trivial.
+  - O `aceite` continua sendo um booleano mandado pelo cliente, e `_ip()` (`api/demo.py:56`) ainda usa o **primeiro** valor de `X-Forwarded-For`, que quem chama controla.
+  - O que sobra de proteção é 1 ligação por número a cada 10 min e o teto global de 20 por dia.
+- **RISCO (X6), sem mudança: a fala de quem atende a ligação da Demo fica legível sem login.** `conversa.py:125` grava `FALA_RECEBEDOR` na rota 2, e as leituras (`/eventos`, `/cco/estado`, `/cco/stream`) seguem abertas.
+- **RISCO (H1 na avaliação e custo), novo: `/demo/tour` não tem teto global.**
+  - O único limite é por IP (10 por hora), e o IP vem do mesmo `X-Forwarded-For[0]` contornável.
+  - Cada tour abre uma sessão de modelo realtime de até 15 min. Um script consegue abrir dezenas ao mesmo tempo, o que gasta crédito e pode esgotar a cota de sessões simultâneas de agente no LiveKit Cloud. Nesse caso, o tour **e** o `/demo/sessao` do jurado deixam de ter agente.
+  - O limitador continua em memória e zera a cada deploy ou restart.
+- **Ressalva menor do tour:** o token do visitante tem `canPublishData`, então quem tiver o token manda qualquer texto de até 600 caracteres pelo `rodar.control`, e o agente fala esse texto "exatamente", com a voz do RODAR. O efeito fica na sala do próprio visitante, mas isso permite gravar o agente dizendo qualquer coisa. O teto de 600 caracteres é um começo. Para o tour, uma lista fechada de etapas (`{"etapa": 3}` em vez de texto livre) resolveria.
+- **H1: as duas funcionalidades da Demo ainda não têm prova no ar.** Não há uma ligação real em `evidence/` com o `sha` nem confirmação de que o trunk está configurado, e o tour ainda devolvia 404 na leitura.
+- **RISCO (S5), sem mudança: o README ainda não tem o link do vídeo de até 3 min** (comentário HTML na linha 44).
+- **Declaração incompleta, sem mudança.**
+  - A tabela "Serviços externos" (linha 62) diz que a voz usa "Gemini Live", enquanto o tour usa `inference.RealtimeModel(model=settings.livekit_model)`. Confira se o README descreve o modelo que roda de fato.
+  - Não diz que o Twilio Elastic SIP Trunk é por onde saem as ligações do agente e da Demo.
+  - A seção "Simulado / pré-existente" não menciona `/demo/ligar` nem `/demo/tour`. O tour manda o celular falado pelo visitante ao provedor do modelo de voz, e isso merece uma linha.
 - **Herdados, sem mudança:**
   - No fluxo do produto (`recebedor_modo="rtc"`), a ligação ao recebedor continua terminando `nao_atendida`.
   - `chamados.monitorar` continua em paralelo com `loop_escalonamento`.
-  - `acompanhar_twilio` continua sem fallback quando a chamada fica `ringing` até o fim do tempo.
-  - As duas lacunas da fila (`_FILA_NA_DOCA` com negação e o ramo `complemento`) seguem abertas.
+  - O status `twilio_atendida` continua ambíguo.
+  - `acompanhar_twilio` continua sem fallback para `ringing` até o fim do tempo.
+  - As duas lacunas da fila (negação em `_FILA_NA_DOCA` e o ramo `complemento`) seguem abertas.
   - A 5e continua em 3/4.
-  - O status `twilio_atendida` agora também quer dizer "ligação SIP tocando" (`chamadas_agente.py:443`), o que deixa o nome mais enganoso.
-- **`AVISO_RECEBEDOR` registrado antes de alguém atender.** `ligacoes.ligar` registra "Recebedor avisado antes da chegada" logo depois de discar. Isso já acontecia antes, mas na Demo fica visível: o painel mostra "avisado" mesmo quando o visitante não atende.
-- **Declaração de terceiros incompleta.** "Serviços externos" no README cita "LiveKit … SIP conforme plano" e "Twilio opcional para a primeira tentativa de ligação ao operador". Não diz que o Twilio agora é o **Elastic SIP Trunk** por onde saem as ligações do agente e a ligação da Demo. A seção "Simulado / pré-existente" também não menciona `/demo/ligar`, que só aparece na tabela de rotas.
-- **STATUS desatualizado:** o `repos/rodar-backend/STATUS.md` cita `73f69bd` e não menciona `66e13fb` nem `a68df4e`. Não há nada marcado **Ok** que falte no código.
+  - `AVISO_RECEBEDOR` continua sendo registrado antes de alguém atender.
+- **STATUS desatualizado:** o `repos/rodar-backend/STATUS.md` cita `73f69bd`, `66e13fb` e o e2e, mas não menciona `a68df4e` nem `bd28856`, ou seja, nem a Demo com ligação nem o tour. Não há nada marcado **Ok** que falte no código.
 
 ## Pontuação
 
 | # | Critério | Nota (0-10) | Justificativa |
 |---|---|---|---|
-| H1 | Execução técnica | 8 | Mantém. A demo pública está no ar com banco, LLM e auth, com `66e13fb` confirmado no `/health`. O e2e no celular deu 20/20. Se funcionar, a ligação da Demo ao celular do visitante resolve o maior buraco de H1 ("avisar o recebedor" nunca completa). Mas às 13h55 ela devolvia 404, o trunk em produção não é verificável e qualquer pessoa consegue esgotar o teto diário ou reiniciar a rota 2 na hora em que o júri estiver usando. No fluxo do produto, o recebedor continua `nao_atendida`. Sobe para 9 com uma ligação real registrada contra a AWS e os limites blindados. |
-| H2 | Implementação técnica | 8 | Cai de 9. Há pontos fortes: a cascata SIP → PSTN → RTC com fallback por tempo, a máscara do número antes de gravar, o teto de duração por ligação, a restrição do DELETE à rota de demonstração e 10 testes que cobrem aceite, formato, janela por número, IP, falta de trunk e as três saídas do SIP. Mas uma endpoint que gasta dinheiro e liga para terceiros confia num cabeçalho que o cliente controla (`X-Forwarded-For[0]`), usa um limitador em memória e deixa a transcrição de quem atende em leitura aberta. São defeitos de desenho de segurança, não de detalhe. Os barreiras herdadas também seguem (dois escalonamentos, `twilio_atendida` ambíguo, nenhuma avaliação versionada do LLM). |
+| H1 | Execução técnica | 8 | Mantém. A API está no ar com banco, LLM e LiveKit, e `a68df4e` está confirmado no `/health`. O e2e no celular deu 20/20. O tour guiado por voz é exatamente o que um júri que não instala nada precisa. Mas, na leitura, o tour devolvia 404, a ligação da Demo não tem nenhuma prova de que completa contra a AWS, e as duas endpoints ficam expostas a esgotamento por qualquer visitante (teto diário global no `/ligar`, nenhum teto global no `/tour`). No fluxo do produto, o recebedor continua `nao_atendida`. |
+| H2 | Implementação técnica | 8 | Mantém. Pontos fortes: a extração de `_comando_fala` e `_ouvir_falas` tira duplicação e endurece a validação; o despacho por metadata no JWT é um uso correto do LiveKit; cada tour tem sala única e teto de duração; e os 6 testes cobrem os caminhos de erro. Mas a endpoint nova repete os defeitos de desenho que a rodada anterior apontou: IP confiado ao cliente, limitador em memória e nenhum teto global num recurso que custa dinheiro. Também dá ao cliente um canal de texto livre que vira fala do agente. Os itens herdados seguem abertos (dois escalonamentos, `twilio_atendida`, nenhuma avaliação versionada do LLM). |
 | H3 | Impacto | avaliado no projeto | Não pontuado aqui. |
 | H4 | Comunicação | avaliado no projeto | Não pontuado aqui. O link do vídeo falta no README. |
 | | **Total** | **16/20** | |
@@ -63,38 +63,38 @@ Desde a rodada anterior (`66e13fb`) entrou 1 commit, `a68df4e` feat(voz), com 9 
 | X1 | Público, criado depois de 04/11 21h, sem fork | OK | Primeiro commit em 22/11/2026 |
 | X2 | Sem código anterior não público | OK, precisa de humano | Declarado no README |
 | X3 | Licença | OK | MIT |
-| X4 | Público até 15/12 | OK | Público e não é fork. O compromisso de manter a infra no ar está em `infra/README.md` |
-| X6 | Sem dado pessoal real | **RISCO** | Os números do repo são fictícios: o seed usa `+55119000000xx` e `+55199000000xx`, a mensagem de erro em `demo.py:94` é o exemplo "(11) 91234-5678" e os e-mails são `.test`. Mas `/demo/ligar` disca para números reais digitados por qualquer pessoa, e a fala de quem atende fica legível sem login (ver *Alertas*). Também há um detalhe: `test_demo.py` usa `(31) 99157-0000`, que tem cara de número real. Nunca é discado (fake), mas troque pelo padrão `9000000xx` |
-| Segredo no git | — | OK | Nenhum `.env`, `tfstate` ou `tfvars` real versionado. `secrets_app.tf` só tem valores vazios |
-| Mocks e terceiros | Declarados no README | OK, com ressalva | A seção "Simulado / pré-existente" está completa para o que já existia. Falta dizer que o Twilio é o Elastic SIP Trunk das ligações do agente e da Demo, e listar `/demo/ligar` ali |
-| Link da demo | README | OK | API no CloudFront: 200 com banco (`66e13fb`). A Demo nova ainda devolve 404 |
+| X4 | Público até 15/12 | OK | Público e não é fork |
+| X6 | Sem dado pessoal real | **RISCO** | Os literais do repo são fictícios: `+55119000000xx` e `+55199000000xx` no seed, e-mails `.test`. O risco está no comportamento da demo pública: `/demo/ligar`, agora em produção, disca para números digitados por qualquer pessoa, e a fala de quem atende fica em leitura aberta. O tour não grava nada, o que é bom, mas manda o celular falado pelo visitante ao provedor do modelo, e isso não está declarado. `test_demo.py` ainda usa `(31) 99157-0000`: troque pelo padrão `9000000xx` |
+| Segredo no git | — | OK | Nenhum `.env`, `tfstate` ou `tfvars` real versionado |
+| Mocks e terceiros | Declarados no README | OK, com ressalva | Faltam o SIP trunk do Twilio, `/demo/ligar` e `/demo/tour` na seção "Simulado / pré-existente", e o modelo de voz descrito na linha 62 precisa bater com o que roda |
+| Link da demo | README | OK | Painel na Vercel e API no CloudFront (200 com banco, `a68df4e`) |
 | Link do vídeo | README | RISCO | Ausente (placeholder na linha 44) |
 
 Saída resumida de `sh scripts/check-rules.sh ../rodar-backend`:
-- **0 FALHAS e 2 RISCOS.** Somando o RISCO X6 de `/demo/ligar`, que achei lendo o código, esta rodada fecha com **3 RISCOS**.
-- Deram OK: X1 (primeiro commit em 22/11/2026), X4 (público, não é fork), X3 (LICENSE), X7/X8 (main em dia), as instruções de execução, as dependências, a demo HTTPS, a declaração do que é simulado e de terceiros, e a ausência de `.env` e credenciais.
+- **0 FALHAS e 2 RISCOS.** Somando o RISCO X6 de `/demo/ligar`, que vem do comportamento do código, esta rodada fecha com **3 RISCOS**.
+- Deram OK: X1 (primeiro commit em 22/11/2026), X4 (público, não é fork), X3 (LICENSE), X7/X8 (main em dia), o README com execução, dependências, demo HTTPS, simulado e terceiros, e a ausência de `.env` e credenciais.
 - RISCO S5: o README não tem o link do vídeo de até 3 min.
-- RISCO X6: telefones em `.env.example:43`, `demo.py:94`, `settings.py:36` e `seed.py:36` (Carlos Andrade, `carlos@rotasul.test`). Conferi e são fictícios. O risco real de X6 está no comportamento de `/demo/ligar`, não nesses literais.
+- RISCO X6: telefones em `.env.example:43`, `settings.py:36` e `seed.py:36` (Carlos Andrade, `carlos@rotasul.test`). Conferi e são fictícios.
 
 ## Maior retorno
 
-1. **Blindar `/demo/ligar` e `/demo/sessao` antes do deploy, em 28 ou 29/11, com testes.**
-   - Tire o IP do cabeçalho `CloudFront-Viewer-Address` ou do **último** valor de `X-Forwarded-For`, nunca do primeiro.
-   - Na ligação da Demo, não grave `FALA_RECEBEDOR`, ou grave só o resultado estruturado (doca e previsão). Outra saída é esconder a rota de demonstração das leituras abertas.
-   - Troque o teto diário global por um teto por hora, para ninguém esgotar a Demo do júri de uma vez. Guarde os limites no Postgres em vez de memória.
-   - No `/demo/sessao`, não reinicie a rota se já houver uma sessão ativa nela.
-   - **X6 RISCO→OK** e **H2 8→9 = +1**. Também protege o H1 durante a avaliação.
-2. **Colocar a ligação da Demo no ar e provar.**
-   - Configure o trunk no Secrets Manager e exponha `sip_configurado` no `/health`.
-   - Faça uma ligação real para o celular de alguém do time contra a AWS, com o agente perguntando doca e previsão e o painel mostrando a resposta. Registre isso em `evidence/` com o `sha`.
-   - **H1 8→9 = +1.** Também dá ao vídeo o momento mais forte do produto: "o júri recebe a ligação do recebedor". Isso sobe o H3 do projeto.
+1. **Blindar as três endpoints da Demo num commit só, com testes, até 29/11.**
+   - `_ip()`: use `CloudFront-Viewer-Address` ou o **último** valor de `X-Forwarded-For`. Isso corrige `/ligar`, `/sessao` e `/tour` de uma vez.
+   - Dê ao `/demo/tour` um teto global de sessões simultâneas, por exemplo 5, e por hora. Troque o teto diário global do `/ligar` por um teto por hora.
+   - Na rota de demonstração, não grave `FALA_RECEBEDOR`, ou grave só doca e previsão.
+   - No tour, troque o texto livre do `rodar.control` por um índice de etapa.
+   - **X6 RISCO→OK** e **H2 8→9 = +1**. Também impede que um curioso derrube a Demo do júri, o que protege o H1.
+2. **Provar a Demo no ar.**
+   - Depois do deploy de `bd28856`, faça um tour inteiro na Vercel contra a AWS que termine com a ligação real no celular de alguém do time, com o agente perguntando doca e previsão e o painel mostrando a resposta.
+   - Registre isso em `evidence/` com o `sha` e exponha `sip_configurado` no `/health`.
+   - **H1 8→9 = +1.** Isso também vira a cena central do vídeo, o que sobe H3 e H4 do projeto.
 3. **Link do vídeo de 3 min na linha 44 do README.**
    - **S5 RISCO→OK.** É o item mais barato e o único que pode custar a submissão.
 
 ## Observações
 
-- A direção do commit é a certa. Trocar a voz fixa do Twilio pelo agente falando na ligação, e deixar o jurado ser o recebedor, transforma a frase do pitch numa experiência. O problema não é a ideia, é que ela foi publicada com a mesma confiança de uma ferramenta interna.
-- Se o item 1 não couber até 29/11 à noite, a alternativa mais segura é desligar `/demo/ligar` em produção (sem trunk ela devolve 503) e mostrar a ligação só no vídeo. Uma endpoint que liga para desconhecidos, no ar durante 12 dias de avaliação, é o tipo de coisa que vira reclamação, não ponto.
-- Custo: 20 ligações por dia de até 180 s dá no máximo cerca de 60 min por dia de PSTN e SIP, mais os minutos do agente LiveKit. É baixo, mas sem um limitador persistente o teto zera a cada deploy.
-- Na próxima rodada, confira se o `/health` mostra `a68df4e` ou um commit posterior, e se `POST /demo/ligar` deixou de devolver 404.
+- Pela terceira rodada seguida, o backend ganha funcionalidade de Demo em vez de fechar os furos apontados. Faltando 2 dias, **pare de adicionar endpoints públicas**. Mais uma superfície aberta não sobe nota, e um incidente durante os 12 dias de avaliação derruba.
+- Se o item 1 não couber até 29/11 à noite, a saída segura é desligar `/demo/ligar` pela configuração (sem trunk, ela devolve 503) e deixar a ligação só no vídeo. O tour sem a ligação no fim continua valendo.
+- Custo do tour: com o IP contornável e sem teto global, o gasto máximo de modelo realtime não tem limite. Ponha um alarme de gasto no LiveKit e na OpenAI ou Google antes de 30/11.
+- Na próxima rodada, confira se o `/health` mostra `bd28856` ou um commit posterior e se `POST /demo/tour` deixou de devolver 404.
 - A partir de 29/11, nada de pipeline nem Terraform. De 01/12 a 12/12 não pode haver commit (X8). Nesse período, a Demo só pode ser ligada ou desligada pela configuração do ambiente, sem mudar o código.
