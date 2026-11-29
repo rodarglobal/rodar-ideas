@@ -49,3 +49,4 @@ sobre o estado atual dos quatro repositórios, não só do que disparou.
 | 2026-11-28 17:30 | rodar-backend@bd28856 | 24/40 | [judge-20261128-1727.md](judge-20261128-1727.md) |
 | 2026-11-28 20:59 | rodar-web@7421afa | 24/40 | [judge-20261128-2057.md](judge-20261128-2057.md) |
 | 2026-11-29 00:28 | rodar-web@8f687f7 | 24/40 | [judge-20261129-0026.md](judge-20261129-0026.md) |
+| 2026-11-29 20:42 | rodar-backend@091fa5b | 24/40 | [judge-20261129-2040.md](judge-20261129-2040.md) |

@@ -1,119 +1,108 @@
-# Judge: RODAR (projeto), 2026-11-29 00:26
+# Judge: RODAR (projeto), 2026-11-29 20:40
 
-Gatilho: push na main de rodar-web 8f687f7 por lucaslco1.
-Repositórios avaliados: rodar-backend bd28856, rodar-web 8f687f7, rodar-mobile 97a5802, rodar-keycloak de1817a.
+Gatilho: push na main de rodar-backend 091fa5b por HenryFacens.
+Repositórios avaliados: rodar-backend 091fa5b, rodar-web 8f687f7, rodar-mobile 97a5802, rodar-keycloak de1817a.
 
-**Nota estimada: 24 / 40** (final exige 20) · Trilha: enquadra · Eliminatórios: 0 FALHAS, 2 RISCOS (X7 sem vídeo; X6 com `/demo/ligar` em produção) · Prazo: faltam 1d23h para 30/11 23h59
+**Nota estimada: 24 / 40** (final exige 20) · Trilha: enquadra · Eliminatórios: 0 FALHAS, 2 RISCOS (X7 sem vídeo; X6 com `/demo/ligar` em produção) · Prazo: faltam 1d3h para 30/11 23h59
 
-**Comparação com o relatório anterior** ([judge-20261128-2057](judge-20261128-2057.md), 24/40): a nota **fica em 24**. Só o web mudou, e só na home e no README. Os três bloqueios seguem abertos pelo terceiro relatório seguido: o vídeo não existe, a Demo não foi blindada e não há prova de ligação real contra a AWS.
-- **web `8f687f7`** (merge de `4a5db7b` e `a850ed5`): a home ganhou a seção **Fontes**, com 6 documentos públicos linkados (IER 2025/SETCESP, Lei 11.442, ANTT, CNTA, NTC e STF). A história 3D conta a viagem em 5 frases, o carregamento caiu para 0,6 s/2,5 s e a calculadora parou de prometer que "a frota recupera" dinheiro. O `repos/rodar-web/score.md` foi refeito às 00h24 sobre `8f687f7` e dá **15/20** (163/163 testes, typecheck, lint e build). Aceito.
-- **backend `bd28856`:** sem commit novo. O `score.md` é do mesmo commit e dá **16/20**. Aceito.
-- **mobile `97a5802`:** sem commit novo. Mantém **14/20**, a estimativa do judge projeto. O `score.md` (13/20) é de `cd9f62e`, anterior à HEAD, e as diferenças são só de README.
-- **keycloak `de1817a`:** sem commit desde 26/11. Mantém 10/20.
+**Comparação com o relatório anterior** ([judge-20261129-0026](judge-20261129-0026.md), 24/40): a nota **fica em 24**. Em 20 horas entrou um único commit, no backend, e ele não é de produto: é a resposta a um incidente.
+- **backend `091fa5b`** feat(voz): o crédito de voz do LiveKit Inference acabou (429, `inference_quota_exceeded`) e o agente passou a entrar **mudo** em todas as salas da demo pública. Agora, antes de cada sessão, o worker consulta o gateway. Se vier 429, a sessão usa `gpt-realtime` direto na OpenAI com `LLM_API_KEY`. São 4 testes novos (`respx`). O `repos/rodar-backend/score.md` foi refeito às 20h39 sobre `091fa5b` e dá **16/20** (sem variação). Aceito.
+- **web `8f687f7`**, **mobile `97a5802`** e **keycloak `de1817a`**: sem commit novo. Mantêm 15, 14 (estimativa do judge projeto; o `score.md` de 13/20 é de `cd9f62e`, anterior à HEAD, com diferença só de README) e 10.
+- **O que piorou, fora da nota:** o risco que os três últimos relatórios apontaram (crédito esgotado por falta de teto global no `/demo/tour`) **aconteceu**, e a causa continua no código. E os três bloqueios seguem abertos pelo quarto relatório seguido: vídeo, blindagem da Demo e prova de ligação real contra a AWS.
 
-**Conferido às 00h26 (-03):**
-- O `/health` do CloudFront responde `ok` (banco, LLM, LiveKit, Twilio e auth) com **`sha: "bd28856"`**, a HEAD do backend.
-- Na Vercel, `/`, `/home`, `/demo`, `/dashboard/operator` e `/mobile-web` respondem 200. Segundo o score do web, o bundle publicado já tem a seção de fontes.
-- `POST /demo/ligar` sem token devolve **401**, ou seja, está no ar.
-- Seguem `recebedor_modo: "rtc"` e `ligar_recebedor_na_aproximacao: true`. O `/health` ainda não informa se o trunk SIP está configurado.
-- `_ip()` em `backend/app/api/demo.py:57` continua lendo `x-forwarded-for`, e não houve commit no backend desde o último relatório.
-- Os três READMEs ainda têm o comentário-lembrete do vídeo: backend na l.44, web na l.39 e mobile na l.38.
+**Conferido às 20h41 (-03):**
+- `/health` do CloudFront: `ok`, `banco_ok`, `llm_upstream`, `livekit_configurada`, `twilio_configurado` e `auth_obrigatoria` em `true`, mas com **`sha: "bd28856"`**. O `091fa5b` (de 20h38) **ainda não está no ar**. Até o deploy terminar, a produção roda sem a reserva, e a voz provavelmente continua muda.
+- Vercel: `/home`, `/demo`, `/mobile-web` e `/dashboard/operator` respondem 200.
+- `https://rodarglobal.github.io/rodar-mobile/` continua 404, mas o README do mobile (l.31) já aponta para `/mobile-web` (desde `7cc5f45`). Ok.
+- Os três READMEs de código ainda têm o comentário-lembrete do vídeo: backend l.44, web l.39, mobile l.38.
+- Não abri tour nem ligação, porque gastam crédito pago.
 
 ## Alertas
 
-- **RISCO X7/S5: o vídeo de até 3 min não existe, e faltam menos de 48h.** Nenhum dos quatro READMEs tem o link. Os `tour.mp4` de 1 min (web e mobile) não contam como o vídeo de submissão, e o do mobile foi gravado com voz simulada. Sem o vídeo, o projeto é desclassificado. A home de `8f687f7` está pronta para abrir o vídeo, então não falta mais nada para gravar.
-- **RISCO X6 alto, em produção, sem mudança.**
-  - `/demo` abre sem login, e `/auth/sso` dá token sem senha.
-  - `/demo/ligar` liga para qualquer celular brasileiro. O aceite é um booleano do cliente, o IP vem do primeiro `X-Forwarded-For` (que quem chama controla) e o teto diário fica em memória.
-  - A fala de quem atende vira `FALA_RECEBEDOR` em `/eventos`, `/cco/estado` e `/cco/stream`, que têm leitura aberta.
-  - Basta alguém digitar o número de outra pessoa para isso virar FALHA, e a avaliação dura 12 dias sem poder fazer commit. A saída mínima, que não exige código, é deixar o trunk vazio em produção (503) antes de 30/11.
-- **RISCO H1 na avaliação:** `/demo/tour` não tem teto global, então um script pode esgotar o crédito e a cota de agentes do LiveKit. Cada `POST /demo/sessao` reinicia a rota 2, então dois jurados ao mesmo tempo zeram a sessão um do outro. O `rodar.control` aceita texto livre de até 600 caracteres, que o agente fala como recebe.
-- **H1: o cartão "Receba a ligação do agente" pode não tocar na mão do júri.** Nenhuma ligação real contra a AWS foi registrada em `evidence/`. No fluxo do produto, a chegada ainda liga em modo `rtc` para uma sala que ninguém abre (`nao_atendida`).
-- **As declarações que o júri lê continuam se contradizendo (terceiro relatório seguido).** O commit `a850ed5` mexeu no README do web e não corrigiu nada disto:
-  - web, l.313: "sem áudio, SIP ou chamada telefônica", contra a ligação real e o tour por voz;
-  - web, l.184 e 281: "Agora RTC", que saiu do código;
-  - backend, l.36: o app do motorista "não tem demo web própria", mas `/mobile-web` está no ar. A tabela de serviços externos do backend ainda cita "Gemini Live" e não cita o Twilio SIP.
-- **STATUS desatualizado:** `repos/rodar-web/STATUS.md` para em `7421afa` e ainda diz que a home cita os 11h40 "sem citar a fonte", o que `4a5db7b` resolveu. `repos/rodar-mobile/STATUS.md` para em `7cc5f45`. Rodem `/registrar rodar-web`.
+- **RISCO X7/S5: o vídeo de até 3 min não existe, e faltam 27 horas.** Nenhum README tem o link. Os `tour.mp4` de 1 min não contam, e o do mobile tem voz simulada. Sem o vídeo, o projeto é desclassificado. Com a voz já tendo ficado muda uma vez, o vídeo também é o plano B do item 7.3: se a demo cair durante a avaliação, o júri só vê o vídeo e o código.
+- **RISCO H1 (agora real): a voz da demo pública ficou muda em 29/11, e a causa não foi corrigida.**
+  - `/demo/tour` só tem limite por IP, e o IP vem de `X-Forwarded-For[0]`, que quem chama controla. Não há teto global, e o limitador fica em memória.
+  - A reserva só muda a conta que vai esgotar. Ela usa a `LLM_API_KEY`, a mesma do gateway de texto. O próximo esgotamento derruba a voz **e** o texto juntos.
+  - A reserva depende de `livekit.agents.inference._utils`, um módulo privado, e de o gateway responder 429 a um GET, sem versão fixa em `requirements.txt` (`livekit-agents>=1.8.8`). Se isso mudar, o `except Exception` mantém o Gemini e o agente volta a ficar mudo, sem erro visível.
+  - O código fica congelado de 01/12 a 12/12. Durante 12 dias, só a configuração e o saldo protegem a demo.
+- **RISCO X6 alto, em produção, sem mudança.** `/demo` abre sem login, e `/auth/sso` dá token sem senha. `/demo/ligar` liga para qualquer celular brasileiro: o aceite é um booleano do cliente, e o IP pode ser forjado. A fala de quem atende vira `FALA_RECEBEDOR` em `/eventos`, `/cco/estado` e `/cco/stream`, de leitura aberta. Novo: com a reserva, a voz do visitante (que fala o próprio celular no tour) vai também para a OpenAI, e isso não está declarado.
+- **H1: nenhuma ligação real nem tour completo provados contra a AWS.** Não há nada em `evidence/` com o `sha`. No fluxo do produto (`recebedor_modo: "rtc"`), a ligação ao recebedor termina `nao_atendida`.
+- **Declarações contraditórias, quarto relatório seguido.** Web l.313 ("sem SIP ou chamada telefônica") e l.184 e 281 ("Agora RTC"). Backend l.36 (o app do motorista "não tem demo web própria", mas `/mobile-web` está no ar), tabela "Serviços externos" sem OpenAI Realtime nem Twilio SIP, e as linhas 28, 62, 77 e 79 descrevendo a voz como só Gemini.
+- **STATUS desatualizado:** `repos/rodar-backend/STATUS.md` cobre `bd28856` e não cita o incidente nem `091fa5b`. `repos/rodar-web/STATUS.md` para em `7421afa`. `repos/rodar-mobile/STATUS.md` para em `7cc5f45`. Nada marcado **Ok** falta no código.
 
 ## Nota por repositório
 
 | Repo | Commit | H1 | H2 | Total /20 | Fonte |
 |---|---|---|---|---|---|
-| rodar-backend | bd28856 | 8 | 8 | **16** | `repos/rodar-backend/score.md` (28/11 17h25, mesmo commit). No ar na HEAD. Continuam o IP contornável, o limitador em memória e a falta de teto global |
-| rodar-web | 8f687f7 | 8 | 7 | **15** | `repos/rodar-web/score.md` (29/11 00h24, mesmo commit). 163/163 testes, seção Fontes. Continuam abertos o contrato de `/cco/estado`, o cache negativo da Routes API e o README contraditório |
-| rodar-mobile | 97a5802 | 7 | 7 | **14** | Estimativa do judge projeto, sem commit novo. O `score.md` (13/20) é de `cd9f62e` |
+| rodar-backend | 091fa5b | 8 | 8 | **16** | `repos/rodar-backend/score.md` (29/11 20h39, mesmo commit). A reserva tem testes, mas ainda não está no ar, e a causa do esgotamento segue aberta |
+| rodar-web | 8f687f7 | 8 | 7 | **15** | `repos/rodar-web/score.md` (29/11 00h24, mesmo commit) |
+| rodar-mobile | 97a5802 | 7 | 7 | **14** | Estimativa do judge projeto. O `score.md` (13/20) é de `cd9f62e`, anterior à HEAD. Diferenças só de README, e o link da demo já foi corrigido |
 | rodar-keycloak | de1817a | 4 | 6 | **10** | Estimativa do judge projeto. Sem commit desde 26/11 |
 
 ## Pontuação
 
 | # | Critério | Nota (0-10) | Justificativa |
 |---|---|---|---|
-| H1 | Execução técnica | 7 | Mantém. Backend e web estão no ar na HEAD, as rotas públicas abrem, e `/demo` entra sem login com tour por voz. A voz real tem prova em aparelho (e2e 20/20 no mobile). O carregamento mais curto ajuda o jurado com pressa. Não sobe porque nenhuma ligação real foi registrada contra a AWS, qualquer visitante pode esgotar o agente ou reiniciar a rota 2 de outro, e o recebedor do fluxo do produto termina `nao_atendida`. O vídeo, que é o plano B do item 7.3, também não existe |
-| H2 | Implementação técnica | 7 | Mantém. O ciclo foi limpo: as fontes ficam separadas do texto, em pt-BR e en, e têm teste e passo de e2e. Os pontos fracos seguem os mesmos. As endpoints que gastam dinheiro e ligam para terceiros confiam num cabeçalho do cliente e não têm teto global, a transcrição fica em leitura aberta, e não há teste de contrato entre web e backend |
-| H3 | Impacto | 7 | Mantém, agora no topo da faixa. A home mostra os números **com a fonte linkada**: IER 2025 (5h09 de espera média, 11h40 em CD na Grande SP), CNTA (91% não recebem a estadia), Lei 11.442, ANTT e STF. A estadia sai em R$ por entrega, e o OCOREN liga o produto ao TMS. Isso era a evidência brasileira que faltava ficar visível para um júri sem ninguém de logística. Não vai a 8 porque o benefício ainda é estimado, sem conversa com transportadora, recebedor ou piloto |
-| H4 | Comunicação | 3 | *Precisa de humano.* O vídeo não existe. A home já tem a frase de abertura e agora também a prova (Fontes). Com o roteiro abaixo, a nota provável é 6-7 |
-| | **Total** | **24/40** | Passa dos 20 por 4 pontos, **mas só se o vídeo existir** (X7). Com o vídeo, a Demo blindada e uma ligação real provada, a nota provável é 28/40 |
+| H1 | Execução técnica | 7 | Mantém, por pouco. Web e API estão no ar, `/demo` entra sem login, e a voz real tem prova em aparelho (e2e 20/20 no mobile). Mas a voz da demo pública ficou muda em 29/11, e às 20h41 a correção (`091fa5b`) ainda não estava em produção. Nenhum tour nem ligação real está registrado contra a AWS. Um visitante ainda pode esgotar o crédito de novo. Se o júri pegar a voz muda, cai para 5-6 |
+| H2 | Implementação técnica | 7 | Mantém. A reserva está bem desenhada (só entra com recusa explícita, tem 4 testes e usa o plugin oficial), mas depende de um módulo privado do SDK, as versões não são fixas e uma chave cobre dois usos críticos. Continuam os defeitos de desenho da Demo: IP confiado ao cliente, limitador em memória, nenhum teto global, transcrição em leitura aberta e nenhum teste de contrato web↔backend |
+| H3 | Impacto | 7 | Mantém. A home mostra os números com fonte linkada (IER 2025/SETCESP: 5h09 de espera média e 11h40 em CD na Grande SP; CNTA: 91% não recebem a estadia; Lei 11.442, ANTT, STF), a estadia em R$ por entrega e o OCOREN para o TMS. Não vai a 8 porque o benefício é estimado, sem transportadora, recebedor ou piloto |
+| H4 | Comunicação | 3 | *Precisa de humano.* O vídeo não existe. A home já tem a frase de abertura e a prova (Fontes). Com o roteiro abaixo, a nota provável é 6-7 |
+| | **Total** | **24/40** | Passa dos 20 por 4 pontos, **só se o vídeo for submetido** (X7). Com o vídeo, a demo com voz conferida no ar e um teto global de sessões, a nota provável é 27-28/40 |
 
 ## Eliminatórios
 
 | # | Regra | Status | Nota |
 |---|---|---|---|
 | X1 | Repos públicos, criados depois de 04/11 21h, sem fork | OK | Primeiros commits em 22/11 (backend, web, mobile) e 26/11 (keycloak) |
-| X2 | Sem código privado anterior | OK, precisa de humano | A origem no UNMUTE by Agora (21 e 22/11, público) está declarada nos READMEs do web e do mobile |
-| X3 | Licença | OK | Os quatro têm LICENSE (MIT) |
-| X4 | Públicos até 15/12 | OK | Confirmado pelo script. Mantenham públicos até 15/12 |
+| X2 | Sem código privado anterior | OK, precisa de humano | A origem no UNMUTE by Agora (21 e 22/11, público) está declarada |
+| X3 | Licença | OK | MIT nos quatro |
+| X4 | Públicos até 15/12 | OK | Mantenham assim até 15/12 |
 | X5 | Temas proibidos | OK | Nenhum |
-| X6 | Sem dado pessoal real | OK no código, **RISCO alto** na demo | Os literais do script são fictícios: `+5519900000002` (`.env.example`, `settings.py`), `+5511900000001` com `carlos@rotasul.test` (`seed.py`), o exemplo de `demo.py`, `+5511999999999` em `dispatch.ts` e um CPF zerado num mockup do web, e um falso positivo em `rodar-logo.svg` no keycloak. O risco é de comportamento: `/demo/ligar` está em produção, a um clique de `/demo` sem login, e expõe a fala de quem atende em leitura aberta |
+| X6 | Sem dado pessoal real | OK no código, **RISCO alto** na demo | Os literais apontados pelo script são fictícios (`+55119000000xx`, `+55199000000xx`, `.test`, `+5511999999999`, CPF zerado, falso positivo no `rodar-logo.svg`). O risco é de comportamento: `/demo/ligar` disca para terceiros, a fala fica em leitura aberta, e agora o áudio pode ir à OpenAI sem declaração. Troquem `(31) 99157-0000` em `test_demo.py` pelo padrão `9000000xx` |
 | X7 | Submissão completa até 30/11 23h59 | **RISCO** | Falta o vídeo (S5) |
-| X8 | Nenhum commit de 01/12 a 12/12 | OK até agora | Cada push faz deploy (AWS e Vercel). De 01/12 a 12/12, nada de push, merge ou redeploy. Se for preciso desligar algo, só pela configuração do ambiente (por exemplo, trunk vazio → 503) |
+| X8 | Nenhum commit de 01/12 a 12/12 | OK até agora | Cada push faz deploy. De 01/12 a 12/12, nada de push, merge ou redeploy pelo git. Para desligar algo, só pela configuração (trunk vazio, `LIVEKIT_RESERVA_MODELO` vazio, saldo) |
 | X9 | Time de 1 a 4, todos na final | precisa de humano | São 4. Confirmar no painel |
-| X10 | Enquadramento | OK | A home abre com o caminhão na doca e a estadia registrada, e as fontes são de logística (SETCESP, NTC, ANTT). O fluxo é motorista → recebedor → CCO, sem falar de saúde do motorista |
+| X10 | Enquadramento | OK | Caminhão parado na doca, estadia, fluxo motorista → recebedor → CCO, fontes de logística. Nada de saúde do motorista |
 
-Resumo do `sh scripts/check-rules.sh`: **0 FALHAS e 10 RISCOS**.
+Resumo do `sh scripts/check-rules.sh`: **0 FALHAS e 10 RISCOS**, os mesmos do relatório anterior.
 - Nenhum dos quatro READMEs tem o link do vídeo (4).
-- Possíveis telefones no backend (`.env.example`, `settings.py`, `seed.py`, `demo.py`), no web (`dispatch.ts` e um html em `docs/RODAR-telas`) e no keycloak (`rodar-logo.svg`). São todos placeholders ou falso positivo (3).
+- Possíveis telefones no backend (`.env.example`, `settings.py`, `seed.py`, `demo.py`), no web (`dispatch.ts` e um html em `docs/RODAR-telas`) e no keycloak (`rodar-logo.svg`). Todos são placeholders ou falso positivo (3).
 - O keycloak não tem seção de dependências, link da demo HTTPS nem a separação do que é de terceiros (3).
-- Deram OK: X1, X3 e X4 nos quatro, nenhum `.env` versionado, nenhum padrão de credencial, a main em dia com o remote e o README completo em backend, web e mobile.
+- Deram OK: X1, X3 e X4 nos quatro, nenhum `.env` nem credencial versionados, a main em dia e o README completo em backend, web e mobile.
 
 ## Submissão
 
 | # | Item | Status |
 |---|---|---|
-| S1 | Nome, frase e descrição no painel | precisa de humano. A frase da home ("Seu caminhão ficou 11h40 na doca. Agora isso tem registro.") serve de frase de apresentação |
+| S1 | Nome, frase e descrição no painel | precisa de humano. Frase sugerida: "Seu caminhão ficou 11h40 na doca. Agora isso tem registro." |
 | S2 | Trilha Logística & automação | precisa de humano |
-| S3 | Link de cada repositório | precisa de humano. Recomendação: submeter backend, web e mobile. O keycloak só entra se o README ganhar dependências, terceiros e links |
-| S4 | Demo HTTPS no ar | **OK.** Vercel e CloudFront no ar, na HEAD dos dois. No painel, usem `rodar-web-beta.vercel.app/home` (ou `/demo`). Mantenham no ar até o fim da avaliação e confiram em aba anônima |
+| S3 | Link de cada repositório | precisa de humano. Submetam backend, web e mobile. O keycloak só entra se o README ganhar dependências, terceiros e links |
+| S4 | Demo HTTPS no ar | **OK, com ressalva.** Vercel e CloudFront respondem, mas a voz ficou muda hoje e a correção ainda não está no ar. No painel, usem `rodar-web-beta.vercel.app/home`. Conferir em aba anônima, com voz, depois do deploy de `091fa5b` |
 | S5 | Vídeo de até 3 min, sem login | **FALTA** |
 | S6 | Aceite do regulamento | precisa de humano |
 
 ## Maior retorno
 
-Com menos de 48h, a prioridade é o que evita desclassificação e o que sobe H1 e H3.
+Faltam 27 horas. A prioridade é o que evita a desclassificação e o que protege H1.
 
-1. **Gravar o vídeo de 3 min em 29/11 e pôr o link no painel e nos 3 READMEs** (backend l.44, web l.39, mobile l.38).
-   - Abram com a frase da home e mostrem um segundo da seção Fontes.
-   - Sigam com `/demo` sem login e o tour por voz, com o celular de alguém do time tocando na ligação ao "recebedor".
-   - Mostrem o escalonamento em `/dashboard/operator` e fechem com a estadia em R$ e o OCOREN.
-   - Gravem sobre `bd28856` + `8f687f7`, que já estão no ar, e congelem `/home`, `/demo` e `MobileWebDemoPage` depois.
-   - Retorno: **X7 RISCO→OK; H4 3→6 = +3.** É o que evita a desclassificação.
-2. **Blindar a Demo, ou desligar a ligação em produção.** Se o código não couber até 30/11, deixem o trunk vazio (503), escondam o cartão quando vier 503 e mostrem a ligação só no vídeo.
-   - Tirem o IP de `CloudFront-Viewer-Address` ou do **último** valor de `X-Forwarded-For`.
-   - Ponham um teto **global** de tours simultâneos e de ligações por hora, guardado no Postgres.
-   - Não exponham `FALA_RECEBEDOR` da Demo em leitura aberta.
-   - Usem uma lista fechada de etapas no `rodar.control`, e não reiniciem a rota 2 se houver sessão ativa nela.
-   - Retorno: **X6 RISCO→OK; H2 7→8 = +1.** Também protege H1 durante os 12 dias de avaliação.
-3. **Provar a ligação real no ar e corrigir as declarações.**
-   - Exponham `sip_configurado` no `/health`.
-   - Façam uma ligação real e um tour completo contra a AWS e registrem em `evidence/` com o `sha`.
-   - No mesmo commit, corrijam o README do web (l.184, 281 e 313) e o do backend (l.36 e a tabela de serviços).
-   - Retorno: **H1 7→8 = +1**, e o "o que é simulado" deixa de se contradizer.
+1. **Gravar o vídeo de 3 min até a noite de 30/11 e pôr o link no painel e nos 3 READMEs** (backend l.44, web l.39, mobile l.38).
+   - Abram com a frase da home e um segundo da seção Fontes.
+   - Depois, `/demo` sem login e o tour por voz, com o celular de alguém do time tocando na ligação ao "recebedor". Mostrem o escalonamento em `/dashboard/operator` e fechem com a estadia em R$ e o OCOREN.
+   - Se a voz em produção falhar na hora de gravar, gravem a voz real no Galaxy A15 (o e2e já roda) e digam isso no vídeo.
+   - Retorno: **X7 RISCO→OK; H4 3→6 = +3.** É o que mantém o projeto na disputa.
+2. **Confirmar a voz no ar com `091fa5b` e fechar a causa do esgotamento.**
+   - Esperem o `/health` mostrar `091fa5b`, abram um tour completo em aba anônima e registrem em `evidence/` o `sha`, o modelo que atendeu (o log do worker diz) e um print.
+   - Num commit pequeno: `_ip()` pelo `CloudFront-Viewer-Address` ou pelo **último** `X-Forwarded-For`, um teto global de sessões simultâneas no `/demo/tour` e no `/demo/sessao` (por exemplo, 5), `livekit-agents` e `livekit-plugins-openai` com versão fixa (`==`), e nada de `FALA_RECEBEDOR` da Demo em leitura aberta.
+   - Ponham hoje um alarme de gasto na OpenAI e no LiveKit. Isso é configuração, não código.
+   - Retorno: **H1 fica em 7 (evita 7→5 se o júri pegar a voz muda) e sobe 7→8 = +1 com a prova no ar; X6 RISCO→OK; H2 7→8 = +1.**
+3. **Corrigir as declarações que o júri lê, no mesmo commit do item 2.** No backend: a tabela "Serviços externos" com OpenAI Realtime e Twilio SIP, a l.36 apontando para `/mobile-web`, e `/demo/*` e o trunk SIP em "Simulado / pré-existente". No web: l.184 e 281 (LiveKit) e l.313 (a ligação real existe). Se o trunk não for blindado, deixem-no vazio em produção (503) e escondam o cartão de ligação.
+   - Retorno: o "o que é simulado" deixa de se contradizer, o que protege H2 e evita perder ponto de H4 num júri que lê o README. Sem ponto novo direto, mas tira o motivo para descontar.
 
 ## Observações
 
-- A seção Fontes é a escolha certa para um júri de dados, produto e economia. A home está pronta: não mexam mais nela antes do vídeo.
-- O ciclo foi todo de home e README. O tempo restante rende mais no vídeo e na blindagem do que em mais polimento visual.
-- Mantenham a ordem de deploy até o fim: backend primeiro, conferir o `/health` e só então o web.
-- Custo: 20 ligações de até 180 s por dia, mais tours de até 15 min sem teto global. O limitador em memória zera a cada deploy e se multiplica pelo `desired_count` do ECS.
-- `PLAN.md` segue com fases-modelo e sem um *Demo path* concreto. O roteiro do vídeo precisa existir antes de gravar.
-- Pendências do time, fora da nota: `/registrar rodar-web` e o `/adr` da troca Agora → LiveKit (o `CLAUDE.md` ainda cita a Agora como stack de voz). A mensagem do merge `8f687f7` não segue o formato do `/commit`.
-- De 01/12 a 12/12 não pode haver commit nem redeploy (X8).
+- O incidente confirma o que os três últimos relatórios diziam: a maior ameaça à nota não é o código, é o custo da demo aberta. De 01/12 a 12/12 não pode haver commit. Documentem no `infra/README.md` como desligar o tour e o `/ligar`, trocar o modelo e esvaziar `LIVEKIT_RESERVA_MODELO` só pela configuração, e confirmem que a chave OpenAI de produção tem acesso a `gpt-realtime` e saldo.
+- Exponham no `/health` qual modelo de voz está ativo e se o trunk SIP está configurado. É a forma mais barata de saber, durante a avaliação, se o júri está vendo a voz.
+- Depois deste commit, só correções que evitam incidente. Nada de endpoint nova nem de mexer na home, `/demo` ou `MobileWebDemoPage` antes de gravar o vídeo.
+- `PLAN.md` continua com fases-modelo e sem um *Demo path* concreto. O roteiro do item 1 acima pode servir de *Demo path*.
+- Pendências do time, fora da nota: `/registrar rodar-backend` (incidente e `091fa5b`), `/registrar rodar-web`, `/registrar rodar-mobile` e o `/adr` da troca Agora → LiveKit (o `CLAUDE.md` ainda cita a Agora como stack de voz).
+- Mantenham a ordem de deploy até o fim: backend, conferir o `/health`, depois web.

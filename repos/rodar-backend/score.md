@@ -1,57 +1,56 @@
-# Judge: rodar-backend, 2026-11-28 17:25
+# Judge: rodar-backend, 2026-11-29 20:39
 
-Gatilho: push na main de rodar-backend bd28856 por HenryFacens. Commit avaliado: bd28856.
+Gatilho: push na main de rodar-backend 091fa5b por HenryFacens. Commit avaliado: 091fa5b.
 
-**Nota do repo: 16 / 20** (H1+H2) · Eliminatórios: 0 FALHAS, 3 RISCOS · Prazo: faltam 2d6h para 30/11 23h59 · Variação: **0** (era 16/20 em `a68df4e`)
+**Nota do repo: 16 / 20** (H1+H2) · Eliminatórios: 0 FALHAS, 3 RISCOS · Prazo: faltam 1d3h para 30/11 23h59 · Variação: **0** (era 16/20 em `bd28856`)
 
-Desde a rodada anterior (`a68df4e`) entrou 1 commit, `bd28856` feat(demo), com 8 arquivos e +245/-36 linhas:
-- **`POST /demo/tour`.** Cria uma sala LiveKit só do visitante (`rodar-tour-<hex>`) e despacha o agente em modo guia, passando `{"modo": "tour", "idioma"}` na metadata do despacho. O agente pede o celular por voz, narra o roteiro que a tela manda pelo canal `rodar.control` e responde dúvidas curtas. Não tem rota, ferramentas nem registro da conversa. Os limites são `DEMO_TOURS_POR_IP=10` por hora e `DEMO_TOUR_MAX_S=900`, depois do qual a sala é apagada.
-- **Refatoração do agente.** O tratamento do canal `rodar.control` sai do corpo de `voice_agent` e vira `_comando_fala` (validação pura, com teto de 600 caracteres no tour) e `_ouvir_falas`, que o fluxo do motorista e o tour passam a usar. A validação ficou mais estrita: o comando precisa ser um `dict` e `text` precisa ser `str` não vazio.
-- **Prompt do tour** em PT e EN (`prompts.tour_demo`), com uma lista fechada de fatos ("não invente outros números"): franquia de 5 h, Lei 11.442, Task e escalonamento.
-- **6 testes novos:** 3 em `test_demo.py` (token, despacho, sala única, 503 sem agente, 429 por IP, 422 para idioma desconhecido) e 3 em `test_voice_agent.py` (comandos válidos e recusados, instrução por idioma, roteiro nos dois idiomas).
+Desde a rodada anterior (`bd28856`) entrou 1 commit, `091fa5b` feat(voz), com 7 arquivos e +117/-7 linhas:
+- **Reserva do modelo de voz.** O LiveKit Inference começou a responder 429 (`inference_quota_exceeded`), e o agente entrava mudo em todas as salas. Agora, antes de cada sessão, `_modelo_voz()` faz um GET em `<gateway>/realtime`. Se a resposta for 429, a sessão usa `gpt-realtime` (voz `cedar`) direto na OpenAI com `LLM_API_KEY`. Com qualquer outra resposta ou com falha na consulta, continua no Gemini. A troca vale para os três modos: o motorista, o tour e o teste ao vivo.
+- **4 testes novos** com `respx`: 429 vai para a reserva, 400 fica no Gemini, erro de rede fica no Gemini e, sem chave, nem consulta.
+- README: a tabela de variáveis e a seção "Voz realtime" foram atualizadas, e os totais de testes passaram para 463 no backend e 755 no projeto.
 
-**Por que a nota não muda:** o commit é limpo e bem testado, e a refatoração do canal de controle melhora o código existente. Para o júri que não instala nada, um guia por voz que conduz a Demo é um bom ganho de H1. Só que **nenhum dos furos de abuso da rodada anterior foi corrigido**, e a endpoint nova usa o mesmo `_ip()` contornável e **não tem teto global**. E agora `a68df4e` está em produção: `/demo/ligar` deixou de ser 404 e passou a ser 401, ou seja, está aberta a quem tiver um token, e o `/auth/sso` dá token sem senha. O risco que antes era de código passou a ser de produção.
+**Por que a nota não muda:** o commit resolve bem um incidente real. A demo ficou muda em produção, e agora tem uma reserva testada que só entra quando há recusa explícita. Isso protege o H1. Mas o incidente é exatamente o esgotamento de crédito que a rodada anterior apontou como risco. A causa (nenhum teto global no `/demo/tour`, IP tirado de `X-Forwarded-For[0]`, que quem chama controla) **continua no código**. A reserva só muda de lugar a conta que se esgota, e agora é a mesma `LLM_API_KEY` do gateway de texto. Um abuso pode derrubar a voz **e** o `/v1/chat/completions` de uma vez.
 
 **Conferido nesta rodada:**
-- Li o diff inteiro de `a68df4e..bd28856`, além de `api/demo.py` (`_ip`, `ligar_demo`, `tour_demo`) e de onde se grava `FALA_RECEBEDOR` (`conversa.py:125`, que não mudou).
-- Às 17h25 (-03), o `/health` em `https://d3fy4m7zwukr3x.cloudfront.net/health` mostrou `ok`, `banco_ok`, `llm_upstream`, `livekit_configurada`, `twilio_configurado` e `auth_obrigatoria` todos `true`, com **`sha: "a68df4e"`**. Sem token, `POST /demo/ligar` devolve **401** (antes era 404) e `POST /demo/tour` devolve **404**, porque `bd28856` ainda não estava no ar no momento da leitura, provavelmente com o deploy da CI em andamento. O `/health` continua sem informar se o trunk SIP está configurado.
-- `recebedor_modo` continua `"rtc"`. No fluxo do produto, fora da Demo, a ligação ao recebedor continua sem chegar a ninguém.
-- Não rodei a suíte, porque esta CI não tem pytest. Não fiz ligação nem abri tour: os dois gastam minutos pagos, e o tour pede o celular de quem testa.
+- Li o diff inteiro de `bd28856..091fa5b`, além de `api/demo.py` (`_ip` na linha 56, que não mudou, e os limites por IP nas linhas 76, 109 e 140).
+- Às 20h39 (-03), o `/health` em `https://d3fy4m7zwukr3x.cloudfront.net/health` mostrou `ok`, `banco_ok`, `llm_upstream`, `livekit_configurada`, `twilio_configurado` e `auth_obrigatoria` todos `true`, com **`sha: "bd28856"`**. Ou seja, `091fa5b` ainda não estava no ar, provavelmente com o deploy em andamento. `POST /demo/tour` sem token agora devolve **401** (antes era 404): a endpoint está em produção. `recebedor_modo` continua `"rtc"`.
+- Não rodei a suíte (esta CI não tem pytest) e não abri tour nem ligação, porque os dois gastam crédito pago.
 
 ## Alertas
 
-- **RISCO (X6 e abuso), sem mudança e agora em produção: `/demo/ligar` deixa qualquer pessoa fazer o agente ligar para o celular de um terceiro.**
-  - A endpoint está no ar (401 sem token). Como o `/auth/sso` não pede senha, conseguir um token é trivial.
-  - O `aceite` continua sendo um booleano mandado pelo cliente, e `_ip()` (`api/demo.py:56`) ainda usa o **primeiro** valor de `X-Forwarded-For`, que quem chama controla.
-  - O que sobra de proteção é 1 ligação por número a cada 10 min e o teto global de 20 por dia.
-- **RISCO (X6), sem mudança: a fala de quem atende a ligação da Demo fica legível sem login.** `conversa.py:125` grava `FALA_RECEBEDOR` na rota 2, e as leituras (`/eventos`, `/cco/estado`, `/cco/stream`) seguem abertas.
-- **RISCO (H1 na avaliação e custo), novo: `/demo/tour` não tem teto global.**
-  - O único limite é por IP (10 por hora), e o IP vem do mesmo `X-Forwarded-For[0]` contornável.
-  - Cada tour abre uma sessão de modelo realtime de até 15 min. Um script consegue abrir dezenas ao mesmo tempo, o que gasta crédito e pode esgotar a cota de sessões simultâneas de agente no LiveKit Cloud. Nesse caso, o tour **e** o `/demo/sessao` do jurado deixam de ter agente.
-  - O limitador continua em memória e zera a cada deploy ou restart.
-- **Ressalva menor do tour:** o token do visitante tem `canPublishData`, então quem tiver o token manda qualquer texto de até 600 caracteres pelo `rodar.control`, e o agente fala esse texto "exatamente", com a voz do RODAR. O efeito fica na sala do próprio visitante, mas isso permite gravar o agente dizendo qualquer coisa. O teto de 600 caracteres é um começo. Para o tour, uma lista fechada de etapas (`{"etapa": 3}` em vez de texto livre) resolveria.
-- **H1: as duas funcionalidades da Demo ainda não têm prova no ar.** Não há uma ligação real em `evidence/` com o `sha` nem confirmação de que o trunk está configurado, e o tour ainda devolvia 404 na leitura.
+- **RISCO (H1 na avaliação e custo), agravado: o esgotamento de crédito já aconteceu, e a causa continua aberta.**
+  - `/demo/tour` só tem limite por IP, e esse IP vem de `X-Forwarded-For[0]`, que se contorna. Não há teto global de sessões simultâneas nem por hora. O limitador fica em memória.
+  - Com a reserva, o próximo esgotamento cai na `LLM_API_KEY`, a mesma chave do gateway de texto, dos scripts de avaliação e da transcrição offline. Se ela acabar durante os 12 dias de avaliação, o júri encontra a voz muda e também perde o texto.
+  - Ponha um alarme de gasto na OpenAI e no LiveKit hoje.
+- **RISCO (X6 e abuso), sem mudança: `/demo/ligar` continua discando para números digitados por quem tiver um token.**
+  - O `/auth/sso` dá token sem senha, e o `aceite` é um booleano mandado pelo cliente.
+  - O IP continua contornável. O que sobra de proteção é 1 ligação por número a cada 10 min e o teto global diário.
+- **RISCO (X6), sem mudança:**
+  - `FALA_RECEBEDOR` da rota de demonstração continua gravado (`conversa.py:125`) e legível sem login em `/eventos`, `/cco/estado` e `/cco/stream`.
+  - Novo: com a reserva ativa, a voz do visitante, que fala o próprio celular no tour, passa a ir também para a **OpenAI**. Isso não está declarado.
+- **Declaração incompleta e README contraditório:**
+  - A linha 475 ainda diz que a voz "não depende dessa chave" (`LLM_API_KEY`), e as linhas 28, 62, 77 e 79 descrevem a voz como só Gemini ou só LiveKit Inference. A tabela "Serviços externos" (linha 62) não cita a OpenAI Realtime.
+  - O trunk SIP do Twilio e as endpoints `/demo/ligar` e `/demo/tour` continuam fora da seção "Simulado / pré-existente".
+- **H2, fragilidade nova:**
+  - `_inference_sem_credito` importa `livekit.agents.inference._utils`, um módulo privado, e depende de o gateway responder 429 a um GET simples, um comportamento não documentado. Com `livekit-agents>=1.8.8` sem teto de versão, uma atualização pode quebrar isso em silêncio. O `except Exception` faz a sessão continuar no Gemini, e o agente volta a ficar mudo.
+  - Cada sessão ganha uma consulta de até 5 s antes do agente falar.
+  - Fixe a versão em `requirements.txt` (`==`).
 - **RISCO (S5), sem mudança: o README ainda não tem o link do vídeo de até 3 min** (comentário HTML na linha 44).
-- **Declaração incompleta, sem mudança.**
-  - A tabela "Serviços externos" (linha 62) diz que a voz usa "Gemini Live", enquanto o tour usa `inference.RealtimeModel(model=settings.livekit_model)`. Confira se o README descreve o modelo que roda de fato.
-  - Não diz que o Twilio Elastic SIP Trunk é por onde saem as ligações do agente e da Demo.
-  - A seção "Simulado / pré-existente" não menciona `/demo/ligar` nem `/demo/tour`. O tour manda o celular falado pelo visitante ao provedor do modelo de voz, e isso merece uma linha.
+- **H1: as funcionalidades da Demo continuam sem prova no ar.** Em `evidence/` não há tour nem ligação real com `sha`. O "verificado no Firefox Developer" do commit não diz contra qual ambiente foi feito.
 - **Herdados, sem mudança:**
   - No fluxo do produto (`recebedor_modo="rtc"`), a ligação ao recebedor continua terminando `nao_atendida`.
   - `chamados.monitorar` continua em paralelo com `loop_escalonamento`.
   - O status `twilio_atendida` continua ambíguo.
-  - `acompanhar_twilio` continua sem fallback para `ringing` até o fim do tempo.
-  - As duas lacunas da fila (negação em `_FILA_NA_DOCA` e o ramo `complemento`) seguem abertas.
   - A 5e continua em 3/4.
-  - `AVISO_RECEBEDOR` continua sendo registrado antes de alguém atender.
-- **STATUS desatualizado:** o `repos/rodar-backend/STATUS.md` cita `73f69bd`, `66e13fb` e o e2e, mas não menciona `a68df4e` nem `bd28856`, ou seja, nem a Demo com ligação nem o tour. Não há nada marcado **Ok** que falte no código.
+  - `test_demo.py` usa `(31) 99157-0000`, um número com cara de real.
+- **STATUS desatualizado:** o `repos/rodar-backend/STATUS.md` cobre `bd28856`, mas não cita o incidente de crédito nem `091fa5b`. Não há nada marcado **Ok** que falte no código.
 
 ## Pontuação
 
 | # | Critério | Nota (0-10) | Justificativa |
 |---|---|---|---|
-| H1 | Execução técnica | 8 | Mantém. A API está no ar com banco, LLM e LiveKit, e `a68df4e` está confirmado no `/health`. O e2e no celular deu 20/20. O tour guiado por voz é exatamente o que um júri que não instala nada precisa. Mas, na leitura, o tour devolvia 404, a ligação da Demo não tem nenhuma prova de que completa contra a AWS, e as duas endpoints ficam expostas a esgotamento por qualquer visitante (teto diário global no `/ligar`, nenhum teto global no `/tour`). No fluxo do produto, o recebedor continua `nao_atendida`. |
-| H2 | Implementação técnica | 8 | Mantém. Pontos fortes: a extração de `_comando_fala` e `_ouvir_falas` tira duplicação e endurece a validação; o despacho por metadata no JWT é um uso correto do LiveKit; cada tour tem sala única e teto de duração; e os 6 testes cobrem os caminhos de erro. Mas a endpoint nova repete os defeitos de desenho que a rodada anterior apontou: IP confiado ao cliente, limitador em memória e nenhum teto global num recurso que custa dinheiro. Também dá ao cliente um canal de texto livre que vira fala do agente. Os itens herdados seguem abertos (dois escalonamentos, `twilio_atendida`, nenhuma avaliação versionada do LLM). |
+| H1 | Execução técnica | 8 | Mantém. A API está no ar (banco, LLM e LiveKit em `true`, `bd28856` em produção, `/demo/tour` em 401 e não mais em 404), o e2e no celular deu 20/20, e a reserva devolve o áudio a uma demo que estava muda. O 9 continua fora de alcance: a voz ficou muda em produção no D-1, o tour e a ligação não têm prova no ar com `sha`, a causa do esgotamento segue aberta e o recebedor do fluxo do produto continua `nao_atendida`. |
+| H2 | Implementação técnica | 8 | Mantém. Pontos fortes: a reserva só entra com recusa explícita e tem 4 testes de caminho que cobrem 429, outra resposta, erro de rede e falta de chave, e usar o plugin oficial `livekit-plugins-openai` é a escolha certa. Mas o commit depende de um módulo privado do SDK e de um comportamento não documentado do gateway, as dependências não têm versão fixa e a mesma chave serve para dois usos críticos. Os defeitos de desenho da Demo apontados nas duas últimas rodadas continuam iguais: IP confiado ao cliente, limitador em memória, nenhum teto global e texto livre no `rodar.control`. |
 | H3 | Impacto | avaliado no projeto | Não pontuado aqui. |
 | H4 | Comunicação | avaliado no projeto | Não pontuado aqui. O link do vídeo falta no README. |
 | | **Total** | **16/20** | |
@@ -64,37 +63,36 @@ Desde a rodada anterior (`a68df4e`) entrou 1 commit, `bd28856` feat(demo), com 8
 | X2 | Sem código anterior não público | OK, precisa de humano | Declarado no README |
 | X3 | Licença | OK | MIT |
 | X4 | Público até 15/12 | OK | Público e não é fork |
-| X6 | Sem dado pessoal real | **RISCO** | Os literais do repo são fictícios: `+55119000000xx` e `+55199000000xx` no seed, e-mails `.test`. O risco está no comportamento da demo pública: `/demo/ligar`, agora em produção, disca para números digitados por qualquer pessoa, e a fala de quem atende fica em leitura aberta. O tour não grava nada, o que é bom, mas manda o celular falado pelo visitante ao provedor do modelo, e isso não está declarado. `test_demo.py` ainda usa `(31) 99157-0000`: troque pelo padrão `9000000xx` |
-| Segredo no git | — | OK | Nenhum `.env`, `tfstate` ou `tfvars` real versionado |
-| Mocks e terceiros | Declarados no README | OK, com ressalva | Faltam o SIP trunk do Twilio, `/demo/ligar` e `/demo/tour` na seção "Simulado / pré-existente", e o modelo de voz descrito na linha 62 precisa bater com o que roda |
-| Link da demo | README | OK | Painel na Vercel e API no CloudFront (200 com banco, `a68df4e`) |
+| X6 | Sem dado pessoal real | **RISCO** | Os literais são fictícios: `+55119000000xx` e `+55199000000xx` no seed e no `.env.example`, e-mails `.test`, e o exemplo da linha 128 de `demo.py` é uma mensagem de erro. O risco está no comportamento: `/demo/ligar` disca para números de terceiros, a fala do recebedor fica em leitura aberta, e o celular falado no tour agora pode ir também para a OpenAI, sem declaração. Troque `(31) 99157-0000` em `test_demo.py` pelo padrão `9000000xx` |
+| Segredo no git | — | OK | Nenhum `.env` nem padrão de credencial versionado. O teste usa `sk-teste` |
+| Mocks e terceiros | Declarados no README | OK, com ressalva | A OpenAI Realtime não aparece na tabela "Serviços externos", e a linha 475 contradiz a reserva. Faltam também o trunk SIP e as endpoints `/demo/*` em "Simulado / pré-existente" |
+| Link da demo | README | OK | Painel na Vercel e API no CloudFront (200 com banco, `bd28856`) |
 | Link do vídeo | README | RISCO | Ausente (placeholder na linha 44) |
 
 Saída resumida de `sh scripts/check-rules.sh ../rodar-backend`:
-- **0 FALHAS e 2 RISCOS.** Somando o RISCO X6 de `/demo/ligar`, que vem do comportamento do código, esta rodada fecha com **3 RISCOS**.
-- Deram OK: X1 (primeiro commit em 22/11/2026), X4 (público, não é fork), X3 (LICENSE), X7/X8 (main em dia), o README com execução, dependências, demo HTTPS, simulado e terceiros, e a ausência de `.env` e credenciais.
-- RISCO S5: o README não tem o link do vídeo de até 3 min.
-- RISCO X6: telefones em `.env.example:43`, `settings.py:36` e `seed.py:36` (Carlos Andrade, `carlos@rotasul.test`). Conferi e são fictícios.
+- **0 FALHAS e 2 RISCOS.** Somando o RISCO X6 que vem do comportamento da Demo, esta rodada fecha com **3 RISCOS**.
+- Deram OK: X1 (22/11), X4, X3, X7/X8 (main em dia) e o README com execução, dependências, demo HTTPS, simulado e terceiros. Nenhum `.env` nem credencial versionados.
+- RISCO S5: o README não tem o link do vídeo.
+- RISCO X6: telefones em `.env.example:43`, `settings.py:40`, `seed.py:36` e `seed.py:105`, e o exemplo em `demo.py:128`. Conferi e são fictícios.
 
 ## Maior retorno
 
-1. **Blindar as três endpoints da Demo num commit só, com testes, até 29/11.**
-   - `_ip()`: use `CloudFront-Viewer-Address` ou o **último** valor de `X-Forwarded-For`. Isso corrige `/ligar`, `/sessao` e `/tour` de uma vez.
-   - Dê ao `/demo/tour` um teto global de sessões simultâneas, por exemplo 5, e por hora. Troque o teto diário global do `/ligar` por um teto por hora.
-   - Na rota de demonstração, não grave `FALA_RECEBEDOR`, ou grave só doca e previsão.
-   - No tour, troque o texto livre do `rodar.control` por um índice de etapa.
-   - **X6 RISCO→OK** e **H2 8→9 = +1**. Também impede que um curioso derrube a Demo do júri, o que protege o H1.
-2. **Provar a Demo no ar.**
-   - Depois do deploy de `bd28856`, faça um tour inteiro na Vercel contra a AWS que termine com a ligação real no celular de alguém do time, com o agente perguntando doca e previsão e o painel mostrando a resposta.
-   - Registre isso em `evidence/` com o `sha` e exponha `sip_configurado` no `/health`.
-   - **H1 8→9 = +1.** Isso também vira a cena central do vídeo, o que sobe H3 e H4 do projeto.
-3. **Link do vídeo de 3 min na linha 44 do README.**
+1. **Um commit pequeno, até a noite de 29/11, que fecha a causa do esgotamento de crédito.**
+   - `_ip()`: use `CloudFront-Viewer-Address` ou o **último** valor de `X-Forwarded-For`.
+   - Ponha no `/demo/tour` e no `/demo/sessao` um teto global de sessões simultâneas, por exemplo 5.
+   - Na rota de demonstração, não grave `FALA_RECEBEDOR`.
+   - Ponha um alarme de gasto na OpenAI e no LiveKit (isso é configuração, não código).
+   - **X6 RISCO→OK** e **H2 8→9 = +1**. Também é o que impede a demo de ficar muda de novo durante os 12 dias em que o código está congelado e só a configuração pode mudar, o que protege o H1.
+2. **Provar a Demo no ar com `091fa5b`.**
+   - Faça um tour completo na Vercel contra a AWS, de preferência com a ligação real no fim. Registre em `evidence/` o `sha`, o modelo que atendeu (o log do worker diz se foi o Gemini ou a reserva) e o print do painel.
+   - **H1 8→9 = +1.** Isso também vira a cena do vídeo, o que sobe H3 e H4 do projeto.
+3. **Link do vídeo de 3 min na linha 44 do README, junto com as declarações corrigidas.**
+   - Cite a OpenAI Realtime na tabela "Serviços externos" (linha 62), corrija a linha 475 e acrescente `/demo/*` e o trunk SIP em "Simulado / pré-existente".
    - **S5 RISCO→OK.** É o item mais barato e o único que pode custar a submissão.
 
 ## Observações
 
-- Pela terceira rodada seguida, o backend ganha funcionalidade de Demo em vez de fechar os furos apontados. Faltando 2 dias, **pare de adicionar endpoints públicas**. Mais uma superfície aberta não sobe nota, e um incidente durante os 12 dias de avaliação derruba.
-- Se o item 1 não couber até 29/11 à noite, a saída segura é desligar `/demo/ligar` pela configuração (sem trunk, ela devolve 503) e deixar a ligação só no vídeo. O tour sem a ligação no fim continua valendo.
-- Custo do tour: com o IP contornável e sem teto global, o gasto máximo de modelo realtime não tem limite. Ponha um alarme de gasto no LiveKit e na OpenAI ou Google antes de 30/11.
-- Na próxima rodada, confira se o `/health` mostra `bd28856` ou um commit posterior e se `POST /demo/tour` deixou de devolver 404.
-- A partir de 29/11, nada de pipeline nem Terraform. De 01/12 a 12/12 não pode haver commit (X8). Nesse período, a Demo só pode ser ligada ou desligada pela configuração do ambiente, sem mudar o código.
+- O incidente de 29/11 confirma o alerta das duas rodadas anteriores: a ameaça real à demo é o custo, não o código. A reserva ajuda, mas o código fica congelado de 01/12 a 12/12, e aí só se pode ligar e desligar a demo pela configuração. Deixem documentado no `infra/README.md` como, pela configuração, desligar o tour e o `/ligar`, trocar o modelo e esvaziar `LIVEKIT_RESERVA_MODELO`.
+- Confirmem que a chave OpenAI de produção tem acesso a `gpt-realtime` e saldo. Sem isso, a reserva cai e o agente volta a ficar mudo, sem erro visível ao júri. Exponham no `/health` qual modelo de voz está ativo.
+- A partir de agora, só correções que evitam incidente. Nenhuma endpoint nova. De 01/12 a 12/12 não pode haver commit (X8).
+- Na próxima rodada, confira se o `/health` mostra `091fa5b` ou um commit posterior.
