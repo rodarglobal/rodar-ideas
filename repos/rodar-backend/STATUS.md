@@ -16,6 +16,8 @@
 
 **Tour guiado por voz, 28/11 (noite), `bd28856`:** `POST /demo/tour` abre uma sala LiveKit própria do visitante, com o agente em modo guia (`tour_guiado` em `voice_agent.py`, `prompts.tour_demo`). O modo guia não usa rota, ferramentas nem sincronização, então nada da conversa é gravado. Os limites são `DEMO_TOURS_POR_IP` por hora e o fechamento da sala em `DEMO_TOUR_MAX_S`. A fala proativa (`rodar.control`) virou um helper comum, com limite de tamanho no tour. Conferido: 459 testes, `ruff` limpo, e o agente real narrando o tour contra o backend local. **Não conferido:** a AWS, que só recebe isso no próximo deploy, e o teto de duração na prática.
 
+**Voz sem crédito no LiveKit Inference, 29/11 (20h30), `091fa5b`:** o AvisAI ficava mudo em qualquer navegador porque o gateway do LiveKit Inference recusava `google/gemini-3.8-live` com 429 `inference_quota_exceeded` (`MaxGatewayCredits`, crédito de realtime esgotado; o GPT pelo gateway usa o mesmo crédito). O agente entrava na sala, mas a sessão fechava (`AgentSession is closing`). Agora `voice_agent._modelo_voz` consulta o gateway com um GET simples (sem abrir sessão) antes de cada sessão; com 429, usa `gpt-realtime` (voz `cedar`) direto na OpenAI com `LLM_API_KEY` (`livekit-plugins-openai`, `LIVEKIT_RESERVA_MODELO`/`LIVEKIT_RESERVA_VOZ`); sem 429, segue no Gemini. Conferido: 4 testes novos em `tests/test_voice_agent.py`, suíte com 463 testes passando, `ruff` limpo; tour da Demo no Firefox Developer com áudio real medido (RMS > 0, antes 0) e log `voz pela reserva: gpt-realtime`. Na mesma sessão, o erro "A ligação real não está disponível" do tour foi um 503 anterior ao recreate do container (formato `+55DDD9XXXXXXXX` igual no web e no backend; trunk, LiveKit e rota 2 ok agora); não reconferido com ligação real.
+
 **O que prometemos** está em [`ADR-0001`](../../docs/adr/0001-integracao-setup-e-tres-dores.md), [`ideas/rodar.md`](../../ideas/rodar.md), [`ideas/demora-em-docas/descoberta.md`](../../ideas/demora-em-docas/descoberta.md), [`RODAR-CONTEXT.md`](../../RODAR-CONTEXT.md), no deck e nas regras de [`HACKATHON.md`](../../HACKATHON.md).
 
 **Como conferi:**
@@ -115,7 +117,7 @@ Nenhum commit do diff tocou esta área diretamente — **não reconferida nesta 
 
 | Promessa | Estado | Evidência | Por que falta |
 |---|---|---|---|
-| Conversa por voz em tempo real, pt-BR | **Ok** | LiveKit Agents + Gemini Live; `integracoes/livekit.py`, `/agent/start`, `/sessions` | — |
+| Conversa por voz em tempo real, pt-BR | **Ok** (atualizado em 29/11) | LiveKit Agents + Gemini Live; sem crédito de realtime no LiveKit Inference (429), reserva `gpt-realtime` direto na OpenAI (`voice_agent._modelo_voz`, `091fa5b`); `integracoes/livekit.py`, `/agent/start`, `/sessions` | Crédito do LiveKit Inference esgotado até o próximo ciclo: a voz depende da reserva (custo na conta OpenAI) |
 | O agente pergunta só o que falta e confirma em voz alta | **Ok** | `reportes.registrar` → `pergunte_so_isto` | — |
 | Funciona sem LLM ou com a nuvem fora | **Ok** | `dominio/contingencia.py` (palavras-chave); reaproveitado pelo fallback determinístico da 5e2 | — |
 | Reconhecimento de voz em cabine barulhenta e com sotaques | **Promessa (não testada)** | Nenhum teste ou evidência com áudio real | Exige teste com motoristas reais |
