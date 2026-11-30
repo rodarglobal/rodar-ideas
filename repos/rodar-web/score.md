@@ -1,62 +1,59 @@
-# Judge: rodar-web, 2026-11-29 22:46
+# Judge: rodar-web, 2026-11-29 23:23
 
-Gatilho: push na main de rodar-web 033c898 por HenryFacens. Commit avaliado: 033c898.
+Gatilho: push na main de rodar-web 7432537 por HenryFacens. Commit avaliado: 7432537.
 
 **Nota do repo: 16 / 20** (H1+H2)
 
-Desde o score de `8f687f7` (15/20, 29/11 00:24) entraram dois merges, `3c494bb` e `033c898`, e com eles 5 commits de produto (`9622db1`, `8f74d71`, `e1a39f7`, `b73fb91`, `ae94839`). São 21 arquivos, +338/−34:
+Desde o score de `033c898` (16/20, 29/11 22:46) entraram 3 commits, todos pequenos:
 
-- `9622db1` / `8f74d71`: a etapa do tour só avança quando o AvisAI termina de falar. O campo de celular mostra `+55` fixo e aplica máscara (`formatMobileInput`). Depois da ligação, o tour repete o que o recebedor disse e o que ficou registrado (`receiverCallRecap`, chaves `callHeard`, `callRegistered`, `callNoAnswer`).
-- `e1a39f7`: **corrige um bug que estava em produção.** Quando `VITE_API_BASE_URL` termina em `/` (caso da Vercel), a página abria `//cco/stream`, recebia 404 e o tour ficava parado até o teto de 210 s depois de o agente desligar. Agora a URL sai de `demoStreamUrl()`, que tem teste.
-- `b73fb91`: quando `POST /demo/ligar` devolve 503, ou quando não há backend, o cartão "Receba a ligação do agente" some até a página ser recarregada (`realCallAvailable` + `useSyncExternalStore`). O README, `INTEGRACAO-BACKEND.md` e `DESIGN.md` passam a falar em LiveKit em vez de Agora RTC, e a linha 313 ("O que é simulado") explica que a ligação real é uma opção do modo com backend. **Fecha o alerta de contradição no README que vinha de dois scores.**
-- `ae94839`: cache negativo da Routes API (`FleetMap.tsx:123-128`) e três testes de contrato de `/cco/estado`. **Fecha dois alertas de H2 que vinham de quatro scores seguidos.**
+- `0ef62bf` (merge `d2b1bbd`): o exemplo no comentário de `formatMobileInput` (`src/features/receiver-call/model.ts`) troca um número de celular com cara de real (DDD 15) por `11900000000`. Isso fecha um risco de X6 no código atual. O número antigo continua no histórico do git (ver *Observações*).
+- `7432537`: o link **Demo do app mobile** do menu da home (`HomeNav.tsx:36`) deixa de apontar para `/mobile-web`, que é pública, e passa a apontar para `/dashboard/mobile-demo` (`APP_ROUTES.mobileDemo`), que está dentro de `RequireSession` (`router.tsx:26,89`). Sem sessão, o jurado agora passa por `/login` antes de ver a demo. Foi decisão do time (`STATUS.md`, topo), e o login da Demo não pede senha. Mesmo assim, é um passo a mais no caminho que o júri vai clicar.
 
-Rodei localmente em `033c898`, depois de `npm ci`. `typecheck` não deu erros. `lint` passou sem avisos. `npm test` passou **171/171** (eram 163). `build` passou, com o aviso de chunk acima de 500 kB de sempre. Não rodei o e2e (o runner não tem Chromium). Em `rodar-web-beta.vercel.app`, `/`, `/home`, `/demo` e `/dashboard/mobile-demo` respondem 200. O bundle publicado já contém `demoStreamUrl` (`replace(/\/+$/,"")}/cco/stream`), o tratamento do 503 e o `+55` fixo (`rc-real-country`), ou seja, o deploy corresponde a este commit.
+Não rodei `npm ci`/testes neste ciclo. O diff é de 2 linhas de JSX e 1 de comentário, sem lógica nova. O último run local completo (`033c898`) deu 171/171 testes, typecheck, lint e build ok. Em `rodar-web-beta.vercel.app`, `/home` e `/dashboard/mobile-demo` respondem 200 (o SPA sempre responde 200; o redirecionamento para `/login` acontece no cliente).
 
-`sh scripts/check-rules.sh ../rodar-web` deu **0 FALHA e 2 RISCOS**: S5 (o README não tem o link do vídeo de até 3 min) e X6 (possíveis CPF e telefone, que são placeholders). X1, X3, X4 e X7/X8 estão OK. Faltam 1d1h para 30/11 23h59.
+`sh scripts/check-rules.sh ../rodar-web` deu **0 FALHA e 2 RISCOS**: S5 (o README não tem o link do vídeo de até 3 min) e X6 (CPF `000.000.000-00` e `+5511999999999` em texto de validação, que são placeholders). X1, X3, X4 e X7/X8 estão OK. Falta cerca de 1 dia para 30/11 23h59.
 
 ## Alertas
 
-- **RISCO S5 (vídeo), com cerca de 25h de prazo:** `README.md:39` ainda é `<!-- Vídeo de 3 min do Hack Brasil: incluir a linha aqui antes de 30/11. -->`. O `tour.mp4` de 1 min 9 s (linhas 23 e 33) não substitui o vídeo da submissão. É o único entregável pendente neste repo e conta para o projeto inteiro (S5/X7).
-- **A correção do stream (`e1a39f7`) não foi conferida com uma ligação real na URL pública.** O bug que ela corrige travava o tour em produção. O código publicado está certo, mas ninguém registrou um tour completo com ligação real em `rodar-web-beta.vercel.app` depois do deploy. O próprio `STATUS.md` diz que o resumo falado depois da ligação "não foi reconferido com ligação real". Se o vídeo mostrar esse trecho, esse é o primeiro teste a fazer.
-- **Push às 22:46 de 29/11, com três commits de mesmo horário.** Cada push a partir daqui é risco para o que o vídeo vai mostrar. Grave sobre este commit (CI verde) e congele `/home`, `/demo` e `MobileWebDemoPage`.
-- **X6 (registro):** `docs/RODAR-telas/.../04-trip-dispatch-cadastro/index.html:79` (CPF zerado) e `src/assets/locales/dispatch.ts:62,216,292,446` (`+5511999999999` em texto de validação) são placeholders: **OK**. A ligação real só usa o número do próprio visitante, com aceite, e o grava mascarado.
-- **STATUS desatualizado:** o `STATUS.md` do time para em `3c494bb`. Faltam `e1a39f7` (barra dupla no stream), `b73fb91` (cartão some no 503, README com LiveKit) e `ae94839` (cache negativo, contrato `/cco/estado`). A linha 75 ainda fala em "146 testes", e hoje são 171. A linha 35 diz que o build foi "não reconferido". O README (linha 35) diz "156 no web", e hoje são 171. Nada marcado **Ok** falta no código. Cabe ao time rodar `/registrar rodar-web`.
+- **RISCO S5 (vídeo), com menos de 25h de prazo:** `README.md:39` ainda é o comentário `<!-- Vídeo de 3 min do Hack Brasil: incluir a linha aqui antes de 30/11. -->`. O `tour.mp4` de 1 min 9 s não substitui o vídeo da submissão. É o único entregável que falta neste repo e conta para o projeto inteiro (S5/X7).
+- **Atrito novo na demo (H1):** "Demo do app mobile" no menu da home agora cai em `/login` para quem não tem sessão. O jurado que clicar ali antes de "Ver a demo" encontra uma tela de login, sem saber que não precisa de senha. Isso é exatamente o que o item 7.4 pune: quem não consegue ver não pontua. O rodapé (`HomeFooter.tsx`) continua em `/mobile-web`, então os dois links da mesma demo levam a lugares diferentes. Alternativa: manter `/mobile-web` no menu, ou fazer o link passar por `DEMO_ENTRY` (que já cria a sessão) com destino em `mobile-demo`.
+- **Push às 23:21 de 29/11.** Cada push a partir daqui é risco para o que o vídeo vai mostrar. Grave sobre um commit com CI verde e congele `/home`, `/demo` e `MobileWebDemoPage`.
+- **Pendente do ciclo anterior:** o tour com ligação real na URL pública ainda não foi conferido depois de `e1a39f7` (a correção da barra dupla no `/cco/stream`).
+- **STATUS desatualizado:** o `STATUS.md` do time diz que o link do menu está "Não commitado (29/11)". Ele já está em `7432537`. O `STATUS.md` também não cita `0ef62bf`, e as linhas de testes ainda dizem "146", quando hoje são 171. O README (linha 35) diz "156 no web". Nada marcado como **Ok** falta no código. Quem atualiza é o time, com `/registrar rodar-web`.
 
 ## Pontuação
 
 | # | Critério | Nota (0-10) | Justificativa |
 |---|---|---|---|
-| H1 | Execução técnica | 8 | A demo pública está no ar e corresponde ao commit. "Ver a demo" entra sem login. O ciclo tirou duas formas de a demo quebrar na mão do júri: o tour que travava 210 s depois da ligação em produção (barra dupla no `/cco/stream`) e o cartão de ligação que aparecia sem trunk configurado (agora some no 503). Typecheck, lint, 171 testes e build passam. Não sobe a 9 porque a rubrica pede "várias execuções, nada quebra", e o tour com ligação real na URL pública não foi conferido depois da correção. O resumo falado também não foi reconferido. Falta ainda o vídeo de 3 min, que é a prova que o júri vê sem executar nada. |
-| H2 | Implementação técnica | 8 | Fecharam três dos quatro alertas de H2 que se repetiam: contrato de `/cco/estado` testado, inclusive com rejeição de motivo, modo ou status fora do contrato; cache negativo da Routes API; e README coerente sobre LiveKit e SIP. A disponibilidade da ligação usa um store externo pequeno com `useSyncExternalStore`, e a URL do stream virou função pura com teste. As integrações não triviais estão bem usadas: LiveKit, SIP pelo backend, SSE e Google Routes. Não chega a 9 porque `MobileWebDemoPage.tsx` tem 1.230 linhas, não há teste do 503 que esconde o cartão nem do cache negativo, e a contagem de testes do README está defasada. |
-| H3 | Impacto | avaliado no projeto | Sem nota. A ligação real em que o AvisAI repete o que o recebedor disse (doca, previsão) mostra o fluxo de informação motorista → recebedor → registro, que é o centro da trilha. |
+| H1 | Execução técnica | 8 | A demo pública está no ar e o botão "Ver a demo" (`/demo`) continua entrando sem login. Os fluxos que o ciclo anterior estabilizou não foram tocados: o stream do tour depois da ligação e o cartão que some no 503. O link do menu que agora exige login é um passo para trás pequeno, mas visível para o júri. Ele não derruba a nota porque o login não tem senha e o CTA principal continua direto. Não sobe a 9 porque ainda falta prova de várias execuções do tour com ligação real na URL pública e falta o vídeo de 3 min. |
+| H2 | Implementação técnica | 8 | Sem mudança estrutural. Continua valendo: contrato de `/cco/estado` testado, URL do stream como função pura com teste, `useSyncExternalStore` para a disponibilidade da ligação, CI com lint, typecheck, testes, build e e2e Playwright, e integrações não triviais bem usadas (LiveKit, SSE, Google Routes). Não chega a 9 por causa do `MobileWebDemoPage.tsx` de cerca de 1.230 linhas, da falta de teste do 503 e do cache negativo, da contagem de testes do README defasada e de dois links da mesma demo apontando para rotas diferentes. |
+| H3 | Impacto | avaliado no projeto | Sem nota. |
 | H4 | Comunicação | avaliado no projeto | Sem nota. O vídeo de 3 min ainda não está no README. |
-| | **Total do repo** | **16/20** | Subiu de 15. H2 7→8, por fechar os alertas antigos de contrato, cache e README. |
+| | **Total do repo** | **16/20** | Igual ao anterior. |
 
 ## Eliminatórios
 
 | # | Regra | Status | Nota |
 |---|---|---|---|
 | X1 | Repo público, criado depois de 04/11 21h | OK | Primeiro commit em 22/11/2026 |
-| X2 | Nenhum código privado anterior ao evento | OK | O README (linha 382) declara a origem no UNMUTE by Agora, de 21 e 22/11, nos mesmos repos |
+| X2 | Nenhum código privado anterior ao evento | OK | O README declara a origem no UNMUTE by Agora, de 21 e 22/11, nos mesmos repos |
 | X3 | Licença | OK | MIT |
-| X4 | Público até 15/12 | OK | Público e não é fork (check-rules) |
-| X6 | Sem dado pessoal real | OK | Placeholders. A ligação real usa o número do visitante, com aceite, e o grava mascarado |
+| X4 | Público até 15/12 | OK | Público e não é fork |
+| X6 | Sem dado pessoal real | OK (com ressalva) | O código atual só tem placeholders. `0ef62bf` tirou um celular com cara de real de um comentário, mas ele segue no histórico do git. Não aparece na demo |
 | — | Segredo no git | OK | Só o `.env.example` |
-| — | Mocks declarados no README | OK | A seção "O que é simulado" (linha 313) agora separa a Demo local da ligação real com backend |
-| — | Terceiros declarados | OK | Google Maps, Routes API, OSRM/OSM, LiveKit e o trunk SIP do backend. Não há mais menção a Agora RTC |
-| S4 | Link de demo HTTPS no README | OK | `rodar-web-beta.vercel.app/home` e `/demo`, no ar e no commit atual |
+| — | Mocks declarados no README | OK | Seção "O que é simulado" (linha 304) |
+| — | Terceiros declarados | OK | Google Maps, Routes API, OSRM/OSM, LiveKit e SIP do backend |
+| S4 | Link de demo HTTPS no README | OK | `rodar-web-beta.vercel.app/home` e `/demo` |
 | S5 | Link do vídeo de até 3 min no README | **RISCO** | Ausente (linha 39) |
 
 ## Maior retorno
 
-1. **Gravar o vídeo de até 3 min sobre `033c898` e pôr o link na linha 39 do README.** Abra com a frase da home ("Seu caminhão ficou 11h40 na doca..."), mostre um segundo da seção Fontes, entre em `/demo` e faça o tour com voz. Mostre a ligação real tocando no celular e o AvisAI repetindo a doca que o "recebedor" disse. Feche com a estadia calculada. Isso fecha o RISCO S5. **H1 8→9 = +1**, e é o item que mais pesa no H4 do projeto.
-2. **Antes de gravar, fazer 3 tours completos com ligação real na URL pública e registrar o resultado no `STATUS.md`** (via `/registrar`). É o teste que falta para provar que `e1a39f7` resolveu o travamento em produção e que o resumo falado funciona. **Evita H1 8→7 (−1)** se o tour travar diante do júri. Também sustenta o 9 do item 1.
-3. **Teste do 503 (`realCallAvailable` falso depois de `requestRealCall` com 503) e do cache negativo, e a contagem de testes do README atualizada para 171.** São mudanças pequenas e sem risco para a demo. **H2 8→8,5**, ou seja, protege a nota mais do que a sobe. Se houver qualquer dúvida de estabilidade, não faça: o item 1 vale mais.
+1. **Gravar o vídeo de até 3 min e pôr o link na linha 39 do README.** Abra com "Seu caminhão ficou 11h40 na doca", entre por `/demo`, mostre a ligação real e o AvisAI repetindo a doca e termine com a estadia em R$. Isso fecha o RISCO S5. **H1 8→9 = +1**, e é o que mais pesa no H4 do projeto.
+2. **Tirar o login do caminho do link "Demo do app mobile"**: voltar para `/mobile-web` ou entrar pelo `DEMO_ENTRY` com destino na demo mobile. É uma linha, sem risco. **Evita H1 8→7 (−1)** se o jurado clicar no menu e parar no login.
+3. **Fazer 3 tours completos com ligação real na URL pública antes de gravar e registrar o resultado com `/registrar`.** Prova que `e1a39f7` resolveu o travamento em produção. **Evita H1 8→7 (−1)** e sustenta o 9 do item 1.
 
 ## Observações
 
-- O cache negativo grava `base` sob `trip.id`. Se o backend mudar os `routePoints` da mesma viagem, o mapa continua com o traçado antigo até os recursos do mapa serem recriados. O comentário no código diz isso. É aceitável para a demo e só afeta o modo API.
-- O ciclo foi o certo: menos funcionalidade nova, mais "não quebra na mão do júri". A partir daqui, a melhor coisa que este repo pode fazer pela nota é não mudar mais.
-- Os merges usam merge commit (sem squash), o que está certo. O assunto `merge: ...` não segue o formato convencional, mas isso não afeta a nota.
-- Entre 01/12 e 12/12, nenhum commit neste repo (X8).
+- O celular removido em `0ef62bf` continua visível no histórico público do repo. Se for de alguém do time, é dado da própria pessoa e não aparece na demo, então não configura X6. Se for de terceiro, avalie, mas **não reescreva o histórico**: a regra 4 do projeto proíbe, e isso apagaria os trailers do roadmap.
+- O assunto dos merges (`merge: ...`) não segue o formato convencional. Não afeta a nota.
+- A partir de 01/12 e até 12/12, nenhum commit neste repo (X8).
