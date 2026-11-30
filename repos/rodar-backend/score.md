@@ -1,47 +1,54 @@
-# Judge: rodar-backend, 2026-11-30 09:28
+# Judge: rodar-backend, 2026-11-30 09:42
 
-Gatilho: push na main de rodar-backend 957486d por HenryFacens. Commit avaliado: 957486d.
+Gatilho: push na main de rodar-backend 933556e por lucaslco1. Commit avaliado: 933556e.
 
-**Nota do repo: 16 / 20** (H1+H2) · Eliminatórios: 0 FALHAS, 4 RISCOS · Prazo: faltam ~14h31 para 30/11 23h59 · Variação: **0** (era 16/20 em `617bcd6`)
+**Nota do repo: 16 / 20** (H1+H2) · Eliminatórios: 0 FALHAS, 3 RISCOS · Prazo: faltam ~14h17 para 30/11 23h59 · Variação: **0** (era 16/20 em `957486d`)
 
-Desde a rodada anterior (`617bcd6`) entraram 2 commits: `9f5a458` fix(voz) e o merge `957486d`. O diff mexe em 4 arquivos (+40/-13): `backend/app/infra/settings.py`, `backend/app/voice_agent.py`, `backend/tests/test_voice_agent.py` (2 testes novos) e `infra/envs/dev/variables.tf`.
+Desde a rodada anterior (`957486d`) entraram 5 commits e o merge `933556e`: `5c7f770` (blindagem da demo pública), `567aa59` (README), `50ab554` (OCOREN), `a139781` e `558e2c4` (evidence e docs) e `139557e` (fala da ligação só para quem pediu). São 22 arquivos, +703/-56. Os testes de `tests/api/test_demo.py` somam 236 linhas novas, e há 21 testes no arquivo.
 
 - **O que entrou:**
-  - O `voice-agent` sobe de 0,5 vCPU / 1 GB para 2 vCPU / 4 GB. O commit diz que a revisão 25 já está no ar e que o Terraform foi alinhado a ela.
-  - O worker espera até 60 s (`VOZ_INIT_PROCESSO_S`) para o processo de conversa ficar pronto. Antes ele esperava 10 s, o padrão do LiveKit.
-  - A consulta de cota do LiveKit Inference agora tem 2 s de timeout (`VOZ_CONSULTA_COTA_S`, antes 5 s) e corre em paralelo com `ctx.connect()`, numa `asyncio.Task` passada aos três modos.
-- **O que o commit revela:** o diagnóstico mudou. Segundo a mensagem do commit, a voz ficava muda porque, com 0,5 vCPU, os processos eram mortos e recriados sem parar e a CPU ficava em 100%. Não era só falta de crédito. A mensagem também fala em "troca para o GPT-Live", o que indica que a reserva voltou a ser uma opção. Mas nada prova que a voz funciona hoje.
+  - Os tetos da demo pública saíram da memória e foram para o Postgres (`servicos/uso_demo.py`, tabela `uso_demo`, migração `20261129_uso_demo`, encadeada em `20261127_seq_ocoren`). Agora há teto por visitante, teto global por hora e por dia e teto de tours simultâneos. Conferir e registrar o uso acontecem sob uma trava só. O livro guarda um HMAC do IP e o número mascarado por 48 h.
+  - O IP do visitante agora vem do **fim** do `X-Forwarded-For` (`PROXIES_CONFIAVEIS=2`). Antes vinha do começo, que o próprio cliente escolhe.
+  - `POST /demo/sessao` não reinicia a rota enquanto outro visitante a usa (429 por `DEMO_SESSAO_RESERVA_S`). Isso evita que dois jurados apaguem a demonstração um do outro.
+  - Ligação da demo (`/demo/ligar`):
+    - abre dizendo que é uma demonstração, e o prompt manda encerrar se a pessoa disser que não pediu;
+    - a fala de quem atende não vai a evento nem a transcrição: fica na memória por até 10 min e o resumo sai só de doca, previsão e motivo (`resumo_sem_fala`);
+    - quem pediu recebe a fala ao vivo pelo canal `fala_demo` do SSE, com uma `chave` comparada em tempo constante. O WebSocket nunca entrega esse canal. Há teste com chave certa, chave errada e sem chave.
+  - OCOREN:
+    - o nome do arquivo usa a hora de Brasília, igual ao registro 000;
+    - a API devolve 409 quando ainda não há ocorrência para o parceiro, sem gastar sequência;
+    - `Content-Disposition` passou a ser exposto no CORS.
+  - README: a OpenAI Realtime aparece como reserva da voz e como destino do áudio de quem atende. A seção "Simulado" ganhou o item `/demo/*`, e a linha "Demo no ar" aponta para `/demo`, que abre sem login.
+  - `voice_agent.py`: tira `<` e `>` do texto do tour para ele não escapar da tag na instrução do modelo.
 
 **Conferido nesta rodada:**
-- Li o diff `617bcd6..957486d` inteiro, `voice_agent.py` entre as linhas 426 e 457 e o README nas linhas 6, 36, 38 e 40.
-- Às 09h28 (-03), o `/health` em `https://d3fy4m7zwukr3x.cloudfront.net/health` mostrou `ok`, `banco_ok`, `llm_upstream`, `livekit_configurada`, `twilio_configurado` e `auth_obrigatoria` em `true`, com **`sha: "617bcd6"`**. O deploy de `957486d` ainda não tinha terminado.
-- Não rodei a suíte: esta CI não tem pytest, Postgres nem `livekit`. Também não abri tour nem ligação, para não gastar crédito.
+- Li o diff `957486d..933556e` de `backend/app` e do README inteiro, os testes de chave do stream, a cadeia do Alembic e o `CMD` do Dockerfile. A migração roda no boot e numa task separada da CI.
+- Às 09h42 (-03), o `/health` em `https://d3fy4m7zwukr3x.cloudfront.net/health` mostrou `ok` e `banco_ok`, com **`sha: "957486d"`**. O deploy de `933556e` ainda não tinha terminado: o push foi às 09h41.
+- Não rodei a suíte: esta CI não tem pytest nem Postgres. Também não abri tour nem ligação, para não gastar crédito nem discar para ninguém.
 
 ## Alertas
 
-- **H1, principal: falta provar a voz ao vivo.** Esta rodada corrige uma causa real de voz muda (o worker sem CPU). Mesmo assim, desde `9e38349` nenhuma sessão de voz passou pelo código no ar: nem pelo gateway assinado, nem pelo aviso de `617bcd6`, nem pela máquina nova. A rodada anterior registrou que as duas fontes estavam sem crédito, e este commit não diz se houve recarga. Enquanto ninguém fizer **uma** sessão real em `957486d` e registrar a evidência, o júri pode abrir o tour e não ouvir nada. *Precisa de humano.*
-- **Deploy pendente e possível perda da máquina nova:** o `/health` ainda mostra `617bcd6`.
-  - O deploy da CI cria uma revisão nova da task definition a partir da atual. Confirmem que a revisão que ele criar mantém 2048/4096. Se ela for gerada a partir de uma revisão anterior à 25, a CPU volta a 0,5 vCPU e a voz volta a ficar muda.
-  - Conferir no console da AWS ou com `aws ecs describe-task-definition`.
+- **H1, principal e sem mudança: falta provar a voz ao vivo na versão que o júri vai ver.** Nenhuma sessão de voz real foi registrada desde `9e38349`, e este merge mexe na ligação da demo (prompt de abertura, gravação, canal novo). A prova de 29/11 (`evidence/demo-ao-vivo-2026-11-29.md`) é de antes da blindagem. Falta abrir **um** tour e **uma** ligação em `933556e` e registrar o resultado. *Precisa de humano.*
+- **Deploy com migração:** o `/health` ainda mostra `957486d`. Se a task de migração da CI falhar, a tabela `uso_demo` não existe e `/demo/sessao`, `/demo/tour` e `/demo/ligar` respondem 500 na hora. Isso derruba a porta de entrada da demo. Esperem o `/health` mostrar `933556e` e chamem `POST /demo/tour` uma vez. Confirmem também que a revisão nova do `voice-agent` mantém 2048/4096.
+- **RISCO S5, sem mudança:** o README continua sem o link do vídeo de até 3 min. A linha 38 tem só os tours de 1 min.
+- **H2, defeitos novos (pequenos):**
+  - Chaves e falas da demo ficam num `dict` em memória do processo (`ligacoes._chaves_demo`, `_falas_demo`). Com mais de uma instância da `api` ou com um reinício no meio da ligação, quem pediu deixa de ver a fala, e a extração de doca e previsão cai para a transcrição gravada, que só tem a marca de fala omitida.
+  - `uso_demo.trava` é um `asyncio.Lock` por processo e as consultas dentro dele são síncronas. Com uma instância só, funciona.
+  - O ALB ainda aceita tráfego direto, o que fura o teto por visitante. Isso está declarado no README.
 - **H2, defeitos herdados que continuam:**
-  - O `_FalhaDoProvedor` continua instalado com `addFilter` no logger `livekit.agents` (linha 164). Esse filtro não vê registros que chegam de loggers filhos por propagação.
-  - O `asyncio.create_task(avisar())` continua sem guardar a referência (linha 186).
-- **H2, o que este commit acrescenta:**
-  - A `Task` `modelo` nasce antes de `ctx.connect()`. Se `GET /voice/context` falhar (`raise_for_status`, linha 449), ela nunca é aguardada e gera um "Task exception was never retrieved".
-  - O teste novo lê o atributo privado `server._initialize_process_timeout` e quebra se o LiveKit mudar esse detalhe interno.
-  - Nada disso derruba a demo.
-- **Contra o conselho anterior:** a rodada anterior pedia para congelar o código de voz. Este commit mexe de novo nos três modos de sessão no último dia. Desta vez a mudança tem justificativa (a voz não começava) e é pequena.
-- **RISCO S5, sem mudança:** o README continua sem o link do vídeo de até 3 min. A linha 38 tem tours de 1 min do web e do mobile, mas não tem o vídeo da submissão.
-- **Declaração incompleta, sem mudança:** a seção "Serviços externos" não cita a OpenAI GPT-Live como destino do áudio, e o README fala ora em Gemini Live, ora em OpenAI.
-- **RISCO X6 e abuso, sem mudança:** `/demo/ligar` disca para números digitados por quem tem um token de `/auth/sso`, que não pede senha. A voz de quem atende vai para a OpenAI, e isso não está declarado.
-- **STATUS desatualizado:** `repos/rodar-backend/STATUS.md` vai até `eb2109e`/`ba5c80f`. Não cita o gateway assinado, o aviso de voz indisponível nem a máquina de 2 vCPU. O README fala em 483 testes no backend (linha 40), o STATUS em 490, e já existem pelo menos 6 testes novos depois disso. Nenhum item **Ok** do STATUS falta no código.
+  - o filtro `_FalhaDoProvedor` está no logger e não num handler;
+  - `create_task(avisar())` continua sem referência guardada;
+  - a `Task` `modelo` fica sem ser aguardada no erro de `/voice/context`;
+  - há dois escalonamentos em paralelo na chegada;
+  - `LimiteChamadas` continua em memória para as ligações manuais.
+- **STATUS desatualizado:** `repos/rodar-backend/STATUS.md` vai até `ba5c80f`. Ele não cita a máquina de 2 vCPU, os tetos no Postgres, a fala da demo fora dos registros nem a ligação real pela Demo, que `evidence/rastreabilidade.md` agora marca como ✅ (CP-3.5.1c). O item 4 do resumo ("ligação ao recebedor nunca é atendida de verdade") continua certo para o modo `rtc`, mas não fala do caminho SIP da demo. Nenhum item marcado **Ok** falta no código.
 
 ## Pontuação
 
 | # | Critério | Nota (0-10) | Justificativa |
 |---|---|---|---|
-| H1 | Execução técnica | 7 | Mantém. A API HTTPS está no ar (`/health` 200, com banco, LLM e LiveKit), e `evidence/demo-ao-vivo-2026-11-29.md` prova duas ligações reais com doca e previsão gravadas. A máquina nova ataca uma causa concreta de voz muda e encurta a espera pela reserva, por isso a nota não cai. Também não sobe: a versão no ar ainda é `617bcd6`, não houve sessão de voz registrada e não se sabe se há crédito. Com uma sessão real em `957486d` registrada em `evidence/`, a nota vai a 8. |
-| H2 | Implementação técnica | 9 | Mantém. A mudança é pequena, configurável (dois `Field` com limites) e documentada no código e no Terraform. A consulta de cota em paralelo com a entrada na sala é uma boa escolha, e há 2 testes novos, um deles para timeout na consulta de cota. Fica abaixo de 10 pelos defeitos herdados (filtro nos loggers filhos, task sem referência, IP do cliente, limitador em memória, dois escalonamentos em paralelo), pela task que pode ficar sem ser aguardada e pelo teste que depende de um atributo privado. |
+| H1 | Execução técnica | 7 | Mantém. A API HTTPS está no ar (`/health` 200, com banco). A demo ficou mais difícil de quebrar na mão do júri: a rota fica reservada a quem a abriu, os tetos sobrevivem a reinício e a ligação se apresenta como demonstração. Não sobe porque nenhuma sessão de voz foi registrada em `957486d` nem em `933556e`, e o deploy deste merge depende de uma migração nova. Com um tour e uma ligação reais registrados em `evidence/` com `sha: 933556e`, vai a 8. |
+| H2 | Implementação técnica | 9 | Mantém. A blindagem é bem feita: os tetos viram dados (`Teto`), o livro de uso guarda só HMAC e número mascarado, o `X-Forwarded-For` é lido do lado certo, o canal com chave usa `compare_digest` e tem teste negativo, a migração é encadeada e o README explica cada variável. Não chega a 10 porque o segredo e a fala da demo ficam em memória por processo, os defeitos herdados de `voice_agent.py` continuam e o limitador manual segue em memória. |
 | H3 | Impacto | avaliado no projeto | Não pontuado aqui. |
 | H4 | Comunicação | avaliado no projeto | Não pontuado aqui. O link do vídeo falta no README. |
 | | **Total** | **16/20** | |
@@ -50,44 +57,42 @@ Desde a rodada anterior (`617bcd6`) entraram 2 commits: `9f5a458` fix(voz) e o m
 
 | # | Regra | Status | Nota |
 |---|---|---|---|
-| X1 | Público, criado depois de 04/11 21h, sem fork | OK | Primeiro commit em 22/11/2026 05:42 |
-| X2 | Sem código anterior não público | OK, precisa de humano | Declarado no README |
+| X1 | Público, criado depois de 04/11 21h, sem fork | OK | Primeiro commit em 22/11/2026 |
+| X2 | Sem código anterior não público | OK, precisa de humano | Declarado no README (`hfoletto/edi-proceda` só como referência) |
 | X3 | Licença | OK | MIT |
-| X4 | Público até 15/12 | RISCO (script), OK na rodada anterior | O script não conseguiu consultar a API do GitHub nesta rodada. O repo continua público e não é fork |
-| X6 | Sem dado pessoal real | **RISCO** | Os literais são fictícios: `+5519900000002` (`.env.example`, `settings.py`) e `+5511900000001` (`seed.py`). O risco está no comportamento de `/demo/ligar` com números de terceiros, e a voz vai à OpenAI sem declaração |
+| X4 | Público até 15/12 | OK | Público e não é fork. Precisa continuar assim até 15/12 |
+| X6 | Sem dado pessoal real | **OK, com ressalva** (era RISCO) | Os literais são fictícios: `+5519900000002` (`.env.example`, `settings.py`), `+5511900000001` e "Carlos Andrade" (`seed.py`, `@rotasul.test`) e "(11) 91234-5678" na mensagem de erro de `demo.py`. O que pesava no RISCO foi tratado: a fala de quem atende não é gravada, a ligação se anuncia como demonstração, o número fica mascarado e o envio do áudio à OpenAI está declarado. A ressalva é que `/auth/sso` continua sem senha e um visitante pode digitar o número de outra pessoa (até 3 por hora, 20 por dia no total) |
 | X7/X8 | Prazo e congelamento | OK | main em dia. De 01/12 a 12/12, nenhum commit |
 | Segredo no git | — | OK | Nenhum `.env` nem credencial versionada |
-| Mocks e terceiros | Declarados no README | OK, com ressalva | A OpenAI GPT-Live não aparece em "Serviços externos". O trunk SIP e `/demo/*` não aparecem em "Simulado / pré-existente" |
-| Link da demo | README | OK | Painel na Vercel e API no CloudFront (200, ainda em `617bcd6`) |
+| Mocks e terceiros | Declarados no README | OK | OpenAI Realtime, trunk SIP do Twilio e `/demo/*` agora estão declarados |
+| Link da demo | README | OK | `rodar-web-beta.vercel.app/demo` (sem login) e a API no CloudFront (200, ainda em `957486d`) |
 | Link do vídeo | README | RISCO | Ausente. Os tours de 1 min não substituem o vídeo de até 3 min |
 
 Saída resumida de `sh scripts/check-rules.sh ../rodar-backend`:
-- **0 FALHAS e 4 RISCOS.**
-- Deram OK: X1 (22/11), X3 (LICENSE), X7/X8 (main em dia) e o README com instruções, dependências, demo HTTPS, simulado e terceiros. Nenhum `.env` nem credencial versionados.
-- RISCO X4: o script não checou o GitHub pela API (limite ou rede).
+- **0 FALHAS e 3 RISCOS.**
+- Deram OK: X1 (22/11), X4 (público, não é fork), X3 (LICENSE), X7/X8 (main em dia) e o README com instruções, dependências, demo HTTPS, simulado e terceiros. Nenhum `.env` nem credencial versionados.
 - RISCO S5: o README não tem o link do vídeo de até 3 min.
-- RISCO X6: telefones em `.env.example`, `settings.py` e `seed.py`. Conferi e são fictícios.
-- RISCO Prazo: faltam 14h31 para 30/11 23h59.
+- RISCO X6: telefones em `.env.example`, `settings.py`, `seed.py` e na mensagem de exemplo de `demo.py`. Conferi e todos são fictícios.
+- RISCO Prazo: faltam 14h17 para 30/11 23h59.
 
 ## Maior retorno
 
-1. **Fazer uma sessão real de voz em `957486d` e registrar a prova.**
-   - Esperem o `/health` mostrar `957486d` e confirmem que o `voice-agent` está com 2048/4096 na revisão criada pela CI.
-   - Garantam saldo na OpenAI ou no LiveKit Inference e ponham um alarme de gasto.
-   - Façam um tour com uma ligação e registrem em `evidence/` o `sha`, o modelo usado, a doca, a previsão e a despedida.
+1. **Provar a voz em `933556e` e registrar a prova.**
+   - Esperem o `/health` mostrar `933556e`. Confirmem que a migração rodou com um `POST /demo/tour` que não devolva 500, e que o `voice-agent` está com 2048/4096.
+   - Façam um tour e uma ligação de `/demo/ligar` para o celular de alguém do time.
+   - Registrem em `evidence/` o `sha`, o modelo usado (Gemini ou reserva), a doca, a previsão, a despedida e que a fala apareceu na tela de quem pediu.
    - **H1 7→8 = +1.**
 2. **Um commit só de README até a tarde de 30/11.**
-   - Ponham o link do vídeo de até 3 min e o de `evidence/demo-ao-vivo-2026-11-29.md`.
-   - Citem a OpenAI GPT-Live em "Serviços externos" e unifiquem Gemini/OpenAI no texto. Ponham `/demo/*` e o trunk SIP em "Simulado / pré-existente" e atualizem a contagem de testes.
-   - **S5 RISCO→OK.** É o único item que pode custar a submissão, e também protege o H2 9.
-3. **Congelar o código de voz depois da prova do item 1.**
-   - Só mexam de novo se a sessão real falhar.
-   - Se sobrar tempo, uma correção pequena com teste: filtro num `Handler`, referência guardada para `avisar()` e `modelo.cancel()` no caminho de erro de `/voice/context`.
-   - **Protege H2 9** e evita quebrar H1 a poucas horas do prazo, sem prova ao vivo.
+   - Ponham o link do vídeo de até 3 min na tabela "Para o júri".
+   - Na linha "Ver sem instalar nada", acrescentem o link de `evidence/demo-ao-vivo-2026-11-29.md` e o da prova do item 1.
+   - **S5 RISCO→OK.** É o único item que ameaça a submissão.
+3. **Congelar o código daqui até o prazo.**
+   - Só mexam se a prova do item 1 falhar. Cada merge deste dia muda a demo que o júri abre e reinicia o deploy.
+   - Se sobrar tempo, cabe uma correção pequena com teste: guardar a chave da demo no banco (hash, na própria `LigacaoRecebedor`) em vez de num `dict` em memória.
+   - **Protege H2 9 e H1 7.**
 
 ## Observações
 
-- A correção da CPU muda a leitura da rodada anterior: parte do silêncio pode ter sido o worker reiniciando sem parar, e não só falta de crédito. Vale registrar isso em `decisoes.md` com `/registrar`, porque explica ao time e ao júri por que a voz "sumia".
-- A máquina com 2 vCPU / 4 GB ligada 24 h até 12/12 custa mais. Deixem escrito no `infra/README.md` como reduzir só pela configuração, sem commit, por causa do X8.
-- O aviso `rodar.voz_indisponivel` só ajuda o júri se o `rodar-web` mostrar a mensagem. Isso não foi conferido aqui.
-- A cena das ligações 53 e 54 ("Doca 1 daqui 20 minutos tá livre") continua sendo a melhor prova para o vídeo. Gravem o vídeo antes de depender da demo ao vivo.
+- A reserva da rota para o visitante que abriu a sessão (`sessao_de_outro_visitante`) é a mudança desta rodada que mais conversa com o júri: vários jurados podem abrir a demo na mesma hora. Mesmo assim, o segundo jurado recebe um 429 com uma mensagem em português. Vale conferir se o `rodar-web` mostra essa mensagem de forma clara e não como um erro genérico. Isso não foi conferido aqui.
+- A decisão de não gravar a fala de quem atende, guardando só os campos extraídos, merece uma linha em `decisoes.md` via `/registrar`. É um bom argumento de LGPD para o pitch.
+- Com 20 ligações por dia no total, se o tráfego da avaliação esgotar o teto, o júri recebe 429. Ajustem pela variável de ambiente na AWS, que não exige commit e por isso não esbarra no X8, se o custo permitir.
