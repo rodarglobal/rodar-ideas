@@ -4,6 +4,7 @@ Decisões que valem só para este repositório. Uma linha por decisão, a mais n
 
 | Data | Decisão | Por quê | Fonte |
 |---|---|---|---|
+| 30/11/2026 | Os arquivos do backend deixam de citar o ID da conta AWS e o nome da empresa: `account_id` sem default (vem de `TF_VAR_account_id` ou `terraform.tfvars`) e o bucket do state passa no `tofu init -backend-config`. Os nomes dos recursos que já existem (`rumolog-*`) ficam, porque renomeá-los recriaria o banco; o histórico do git continua com os valores antigos | Pedido do usuário: remover toda menção. `tofu validate` ok nos dois módulos; a CI usa variáveis do GitHub, sem nomes nos arquivos | merge `cf667a3` |
 | 30/11/2026 | O README do backend deixa de citar o ID da conta AWS, o nome da empresa dona da conta e o nome do usuário IAM de deploy; fala só em "conta AWS de desenvolvimento" | Pedido do usuário (regra E7: nada de dado real no git); só a menção no README, sem mexer em `infra/` nem no histórico | merge `03f5f28` |
 | 30/11/2026 | Na tabela de repositórios do README, o rodar-backend tem como responsáveis Lucas / Eduardo | Pedido do usuário, completando a entrada anterior: a parte do Eduardo é o backend | merge `6c01e0f` |
 | 30/11/2026 | A tabela de repositórios do README põe o rodar-web (principal) primeiro e lista o time completo, com o Eduardo, que está no projeto desde o início; ele aparece na linha do rodar-ideas e numa linha logo abaixo da tabela, sem repositório próprio atribuído | Pedido do usuário: o Eduardo não aparecia na tabela | merge `8dcf944` |
