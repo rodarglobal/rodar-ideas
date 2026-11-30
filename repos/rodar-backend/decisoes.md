@@ -4,6 +4,7 @@ Decisões que valem só para este repositório. Uma linha por decisão, a mais n
 
 | Data | Decisão | Por quê | Fonte |
 |---|---|---|---|
+| 30/11/2026 | Na tabela de repositórios do README, o rodar-backend tem como responsáveis Lucas / Eduardo | Pedido do usuário, completando a entrada anterior: a parte do Eduardo é o backend | merge `6c01e0f` |
 | 30/11/2026 | A tabela de repositórios do README põe o rodar-web (principal) primeiro e lista o time completo, com o Eduardo, que está no projeto desde o início; ele aparece na linha do rodar-ideas e numa linha logo abaixo da tabela, sem repositório próprio atribuído | Pedido do usuário: o Eduardo não aparecia na tabela | merge `8dcf944` |
 | 30/11/2026 | O README aponta para o rodar-web como repositório principal da submissão (faixa no topo, linha na tabela do júri e rodapé); a linha *Demo no ar* troca `/demo` pelos links de landing, painel DEMO/LIVE, demo com voz e login | Pedido do usuário: o avaliador entra pelo rodar-web e precisa ir e voltar entre os repositórios | merge `2deeb15` |
 | 30/11/2026 | voice-agent na AWS com 2 vCPU / 4 GB (antes 0,5 / 1 GB), processo de conversa com até 60 s para ficar pronto e consulta de cota da reserva limitada a 2 s, em paralelo com a entrada na sala | Pedido do usuário para a voz não travar nem atrasar na apresentação ao júri; com 0,5 vCPU o worker entrava em ciclo de processos mortos depois do deploy | `9f5a458`, merge `957486d`; task definition revisões 25 e 26 |
