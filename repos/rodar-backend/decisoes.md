@@ -4,6 +4,7 @@ Decisões que valem só para este repositório. Uma linha por decisão, a mais n
 
 | Data | Decisão | Por quê | Fonte |
 |---|---|---|---|
+| 30/11/2026 | O README do backend deixa de citar o ID da conta AWS, o nome da empresa dona da conta e o nome do usuário IAM de deploy; fala só em "conta AWS de desenvolvimento" | Pedido do usuário (regra E7: nada de dado real no git); só a menção no README, sem mexer em `infra/` nem no histórico | merge `03f5f28` |
 | 30/11/2026 | Na tabela de repositórios do README, o rodar-backend tem como responsáveis Lucas / Eduardo | Pedido do usuário, completando a entrada anterior: a parte do Eduardo é o backend | merge `6c01e0f` |
 | 30/11/2026 | A tabela de repositórios do README põe o rodar-web (principal) primeiro e lista o time completo, com o Eduardo, que está no projeto desde o início; ele aparece na linha do rodar-ideas e numa linha logo abaixo da tabela, sem repositório próprio atribuído | Pedido do usuário: o Eduardo não aparecia na tabela | merge `8dcf944` |
 | 30/11/2026 | O README aponta para o rodar-web como repositório principal da submissão (faixa no topo, linha na tabela do júri e rodapé); a linha *Demo no ar* troca `/demo` pelos links de landing, painel DEMO/LIVE, demo com voz e login | Pedido do usuário: o avaliador entra pelo rodar-web e precisa ir e voltar entre os repositórios | merge `2deeb15` |
