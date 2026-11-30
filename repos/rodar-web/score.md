@@ -1,64 +1,71 @@
-# Judge: rodar-web, 2026-11-30 10:21
+# Judge: rodar-web, 2026-11-30 16:41
 
-Gatilho: push na main de rodar-web 4d9ea6f por lucaslco1. Commit avaliado: 4d9ea6f.
+Gatilho: push na main de rodar-web d8041b4 por HenryFacens. Commit avaliado: d8041b4.
 
 **Nota do repo: 16 / 20** (H1+H2)
 
-Desde o score de `5a27acd` (16/20, 30/11 09:37) entrou um commit de texto (`658b74a`), trazido pelo merge `4d9ea6f`. São 3 arquivos, com +4/−4 linhas:
+Desde o score de `4d9ea6f` (16/20, 30/11 10:21), entrou só um commit de documentação (`ca370a0`), trazido pelo merge `d8041b4`. Ele muda apenas o `README.md`, com +25/−5 linhas:
 
-- O rodapé da home (`src/assets/locales/home.ts`, `footer.about` em pt-BR e en), a landing estática em `docs/RODAR-telas/landing-page/01-landing/index.html` e o *Histórico* do `README.md:386` **deixam de citar o hackathon UNMUTE by Agora**. O README continua dizendo que o projeto "começou como *AvisAI*, em 21–22/11/2026" e que todo o histórico está nos repositórios.
-- Nenhuma mudança de comportamento, de teste ou de CI. Nenhum teste dependia do texto removido.
+- Nova seção **"Comece por aqui"**, que declara o rodar-web como repositório principal da submissão. Ela traz uma tabela com os papéis dos três repos e outra com os **links no ar** e o que esperar de cada um: landing, `/dashboard/mobile-demo` com voz e ligação real, painel DEMO/LIVE, login simulado e backend AWS com `/docs` e `/health`.
+- A linha "Demo no ar" de *Para o júri* agora aponta para os cinco destinos.
+- O README passa a dizer que o deploy da Vercel tem `VITE_API_BASE_URL` apontando para o backend em produção e que, mesmo assim, sempre abre na Demo. Antes dizia "modo Demo, não chama API real".
+- O comentário do vídeo mudou de lugar e de texto: agora é `<!-- Vídeo de apresentação (YouTube): incluir a linha aqui. -->`, em `README.md:47`. **Continua sem link.**
 
-**Rodado neste ciclo, no checkout da CI** (`npm ci`, depois removido): `typecheck` OK, `lint` OK, `npm test` **184/184**. Não rodei build nem e2e, porque a mudança é só de texto e não há navegador no runner. `curl` em `/home` e `/demo` da URL pública deu 200 nos dois. Como é SPA, isso prova que o site está no ar, não que as telas renderizam.
+O comportamento, os testes e a CI não mudaram. Não rodei de novo a suíte, que deu 184/184 em `4d9ea6f`, porque o diff é só de Markdown.
 
-Saída de `sh scripts/check-rules.sh ../rodar-web`: **0 FALHA e 3 RISCOS**.
+**Conferido agora, de fora:**
 
-- X1, X3 (licença presente) e X4 (público, não é fork, primeiro commit em 22/11/2026): OK.
-- S4/S5: README com execução, dependências, demo HTTPS, simulado e terceiros declarados. **RISCO:** falta o link do vídeo de até 3 min.
-- X6: nenhum `.env` nem credencial. **RISCO** de possíveis CPF ou telefone em `docs/RODAR-telas/dashboard/04-trip-dispatch-cadastro/index.html:79` e `src/assets/locales/dispatch.ts:62,216,292,446`. São placeholders (`+5511999999999` em mensagens de validação E.164).
-- X7/X8: a main está em dia com o remote. **RISCO de prazo:** faltam 13h38m para 30/11 23h59.
+- `curl` em `/home`, `/dashboard`, `/dashboard/mobile-demo` e `/mobile-web` deu 200 nos quatro. Como é SPA, isso prova que o site está no ar, não que as telas renderizam.
+- As rotas citadas no README existem em `src/app/router.tsx:95,108`. Os textos "Começar com voz", "Perguntar ao AvisAI" e "Seguir sem ligação" existem em `src/assets/locales/pt-BR.json` e `src/services/livekit/tourVoice.ts`.
+- O `/health` do backend responde `banco_ok: true`, `livekit_configurada`, `twilio_configurado`, `sip_configurado` e `demo_ligacao` true. Isso mostra configuração, não saldo de crédito.
+
+**Saída de `sh scripts/check-rules.sh ../rodar-web`: 0 FALHA e 2 RISCOS.**
+
+- X1, X3 e X4: OK. A licença existe, o repo é público, não é fork e o primeiro commit é de 22/11/2026 04:22.
+- S4/S5: o script marca OK, inclusive para o link do vídeo. **Para S5, isso é falso positivo** (ver *Alertas*).
+- X6: nenhum `.env` nem credencial. É RISCO por possível CPF ou telefone em `docs/RODAR-telas/dashboard/04-trip-dispatch-cadastro/index.html:79` e `src/assets/locales/dispatch.ts:62,216,292,446`. São placeholders E.164 (`+5511999999999`).
+- X7/X8: a main está em dia com o remote. **RISCO de prazo:** faltam 7h18m.
 
 ## Alertas
 
-- **RISCO S5 (vídeo), com 13h38m de prazo:** `README.md:39` continua sendo o comentário `<!-- Vídeo de 3 min do Hack Brasil: incluir a linha aqui antes de 30/11. -->`. É o único entregável deste repo que falta, e ele vale para o projeto inteiro (S5/X7). Os `tour.mp4` de 1 min não substituem o vídeo.
-- **Voz sem crédito nos dois provedores** (registrado em `repos/rodar-web/STATUS.md`). O painel avisa com `rodar.voz_indisponivel`, mas um jurado que clicar em "ligar" na demo vê um produto de voz sem voz. Isso é do backend e da conta, não deste repo, só que aparece aqui. Se não houver saldo durante a avaliação, H1 do repo cai de 8 para 7.
-- **Commit de texto durante a janela do vídeo.** O alerta anterior pedia para não mexer mais em `/home` depois de gravar. Este commit mudou o rodapé da `/home`. Se o vídeo já foi gravado, a diferença é pequena e não importa. Se ainda não foi, grave sobre `4d9ea6f` e pare aqui.
-- **A origem saiu do rodapé e do README** (ver *Observações*). Não é FALHA de X1 nem de X2 pelas regras escritas: 21–22/11 é depois da abertura de 04/11, e o histórico está todo no repo. Mas a declaração de origem que eu tinha contado a favor no X2 ficou mais vaga.
-- **STATUS desatualizado:** `repos/rodar-web/STATUS.md:122` marca como **Ok** "Rodapé ... Começou como AvisAI no hackathon UNMUTE by Agora", e a linha 4 diz que o rodapé "mantém a origem no UNMUTE by Agora". Isso não existe mais no código desde `658b74a`. O commit verificado ainda é `5a27acd`. Quem corrige é o time, com `/registrar rodar-web`, e o commit é em `rodar-ideas`, não em código.
+- **RISCO S5/X7: o vídeo de 3 min continua sem link, faltando 7h18m.** O check-rules passou a dizer OK, mas o que ele achou foi o comentário HTML `README.md:47` ("Vídeo de apresentação (YouTube)") ou os `tour.mp4` de 1 min. Nenhum dos dois é o vídeo da submissão. Não confiem no OK do script para este item.
+- **A demo com voz agora é a porta de entrada que o README recomenda.** A seção nova manda o jurado para `/dashboard/mobile-demo` e pede "Começar com voz", e promete uma ligação "de verdade". Se a voz ou a telefonia estiverem sem crédito, como registrava o `STATUS.md`, o primeiro clique do jurado mostra o aviso `rodar.voz_indisponivel`. Promessa no README que falha na mão do júri pesa mais que promessa nenhuma: com voz indisponível na avaliação, **H1 8→7**.
+- **Promessa do README que eu não pude verificar:** "`VITE_API_BASE_URL` apontando para o backend em produção". A variável fica na Vercel, fora do git. Se ela não estiver configurada, o seletor **Conectar ao modo ao vivo** e a voz falham. Alguém precisa testar o modo LIVE na URL pública hoje.
+- **STATUS desatualizado:** `repos/rodar-web/STATUS.md:3` continua com o commit verificado `4d9ea6f`. As linhas 81 e 148 dizem que "a demo publicada roda no modo Demo", o que contradiz o README novo, que fala do backend ligado e do seletor LIVE. A linha 78 trata a voz real na URL pública como "não reconferido". Quem corrige é o time, com `/registrar rodar-web`, por commit em `rodar-ideas`, não no código.
 
 ## Pontuação
 
 | # | Critério | Nota (0-10) | Justificativa |
 |---|---|---|---|
-| H1 | Execução técnica | 8 | Nada mudou no comportamento desde `5a27acd`. A entrada sem login leva qualquer endereço para a Demo, a cena de abertura mostra R$ 525 de estadia no primeiro segundo e o OCOREN trata 409, 401/403 e 404/405. A falta de crédito de voz é avisada na tela. A demo responde 200 na URL pública. Não sobe para 9 porque não vi o vídeo de 3 min, porque não há registro de várias rodadas do tour com ligação real depois de `036e843` e porque a voz está sem crédito agora. |
-| H2 | Implementação técnica | 8 | Continua igual: `features/edi` limpo e testado, roteamento com `signedOut` coberto por e2e, CI com lint, typecheck, 184 testes, build e e2e, e LiveKit, SSE, Google Routes e EDI bem usados. Neste ciclo, typecheck, lint e testes passaram de novo. Não chega a 9 porque `MobileWebDemoPage.tsx` tem 1.237 linhas, o contrato OCOREN não tem teste contra o backend real e `fieldReportStay`/`HomeField` não têm teste. |
+| H1 | Execução técnica | 8 | O comportamento é o mesmo de `5a27acd`/`4d9ea6f`: entrada sem login, R$ 525 de estadia no primeiro segundo, OCOREN com erros tratados, aviso quando falta voz e as quatro URLs públicas com 200. O README novo deixa claro por onde o jurado entra e o que deve esperar, e isso reduz o risco de ele se perder. Mas a nota é de execução, e a execução não mudou. Não sobe para 9 porque não existe o vídeo de 3 min, porque não há registro de tours completos com ligação real na URL pública e porque o saldo de voz não está confirmado. |
+| H2 | Implementação técnica | 8 | Nada mudou no código. A CI roda lint, typecheck, 184 testes, build e e2e com Playwright. `features/edi` está bem isolado, e LiveKit, SSE, Google Routes e EDI são integrações não triviais e bem usadas. Não chega a 9 porque `MobileWebDemoPage.tsx` tem cerca de 1.200 linhas, o contrato OCOREN não tem teste contra o backend real e `fieldReportStay`/`HomeField` não têm teste. |
 | H3 | Impacto | avaliado no projeto | Sem nota aqui. |
-| H4 | Comunicação | avaliado no projeto | Sem nota aqui. O vídeo de 3 min ainda não está no README. |
-| | **Total do repo** | **16/20** | Igual ao anterior (`5a27acd`). O commit é só de texto. |
+| H4 | Comunicação | avaliado no projeto | Sem nota aqui. O README ficou mais fácil de seguir para quem não é de logística (glossário e "Comece por aqui"), mas o vídeo, que é o que conta, ainda falta. |
+| | **Total do repo** | **16/20** | Igual ao anterior. O commit é só de documentação. |
 
 ## Eliminatórios
 
 | # | Regra | Status | Nota |
 |---|---|---|---|
-| X1 | Repo público, criado depois de 04/11 21h | OK | Primeiro commit em 22/11/2026 |
-| X2 | Nenhum código privado anterior ao evento | OK (com ressalva) | O código de 21–22/11 é posterior à abertura. O README ainda diz que o projeto começou como AvisAI em 21–22/11, mas não diz mais onde. Ver *Observações* |
+| X1 | Repo público, criado depois de 04/11 21h | OK | Primeiro commit em 22/11/2026 04:22 |
+| X2 | Nenhum código privado anterior ao evento | OK (com ressalva) | `README.md:406` diz que o projeto começou como AvisAI em 21–22/11/2026, depois da abertura, com o histórico todo no repo. O texto não diz onde o projeto começou (ver o score anterior) |
 | X3 | Licença | OK | MIT |
 | X4 | Público até 15/12 | OK | Público e não é fork |
-| X6 | Sem dado pessoal real | OK (com ressalva) | Os achados do script são placeholders E.164. O celular removido em `0ef62bf` continua no histórico do git, fora da demo |
-| — | Segredo no git | OK | Só o `.env.example`. Credenciais de voz e telefonia ficam no backend |
-| — | Mocks declarados no README | OK | "O que é simulado" cobre a entrada sem login, a cena de abertura, o OCOREN local e o contato que não envia |
+| X6 | Sem dado pessoal real | OK (com ressalva) | Os achados são placeholders E.164. O README declara que o número do visitante só é usado para discar e fica mascarado no backend. Não verifiquei isso aqui, porque é do backend |
+| — | Segredo no git | OK | Só o `.env.example` |
+| — | Mocks declarados no README | OK | "O que é simulado" e a nota sobre o login simulado na tabela nova |
 | — | Terceiros declarados | OK | Google Maps, Routes API, OSRM/OSM, LiveKit e o SIP/Twilio do backend |
-| S4 | Link de demo HTTPS no README | OK | `rodar-web-beta.vercel.app/home` e `/demo` (200 agora) |
-| S5 | Link do vídeo de até 3 min no README | **RISCO** | Ausente (linha 39) |
+| S4 | Link de demo HTTPS no README | OK | 5 links, 4 conferidos com 200, mais o backend `/health` |
+| S5 | Link do vídeo de até 3 min no README | **RISCO** | Ausente. `README.md:47` é um comentário HTML. O OK do script é falso positivo |
 
 ## Maior retorno
 
-1. **Gravar o vídeo de até 3 min sobre `4d9ea6f` em produção e pôr o link na linha 39 do README antes das 23h59. Esse precisa ser o último push deste repo.** Abra com o caminhão parado na doca, explicado em uma frase para quem não é de logística. Entre por `/demo`, onde os R$ 525 já aparecem, mostre o aviso por voz ao recebedor e termine no OCOREN como prova para o embarcador. Isso fecha o RISCO S5. **H1 8→9 = +1**, e é o que mais pesa no H4 do projeto.
-2. **Pôr crédito na voz e fazer 3 tours completos com ligação real na URL pública, registrando com `/registrar rodar-web`.** Sem isso, um jurado que tenta a ligação recebe o aviso de voz indisponível: **evita H1 8→7 (−1)**. Com isso e o vídeo, o 9 fica defensável.
-3. **Testar o download do OCOREN no modo API contra o backend publicado, ou não mostrar o modo API no vídeo.** Se o contrato divergir, o cartão mostra erro na frente do júri: **evita H2 8→7 (−1)** e protege o argumento de integração do H3 do projeto.
+1. **Gravar o vídeo de até 3 min sobre `d8041b4` em produção, publicar no YouTube sem login e trocar o comentário `README.md:47` por uma linha com o link. Esse deve ser o último push deste repo, antes das 23h59.** Abram explicando em uma frase o caminhão parado na doca, entrem por `/dashboard/mobile-demo` com voz, mostrem a ligação ao recebedor e terminem nos R$ 525 e no OCOREN. Isso fecha S5/X7. **H1 8→9 = +1**, e é o maior peso no H4 do projeto.
+2. **Confirmar o saldo de voz e telefonia e fazer 3 tours completos com "Começar com voz" e ligação real na URL pública, além de testar "Conectar ao modo ao vivo".** O README agora promete essas duas coisas logo na entrada. Isso **evita H1 8→7 (−1)**. Se não der para garantir o crédito até 12/12, troquem hoje a recomendação da tabela "Links no ar" para começar por **Só texto**, que funciona sem crédito.
+3. **Testar o download do OCOREN no modo LIVE contra o backend publicado, ou deixá-lo fora do vídeo.** Se o contrato divergir, o erro aparece na frente do júri: **evita H2 8→7 (−1)** e protege o argumento de integração do H3 do projeto.
 
 ## Observações
 
-- **Origem do projeto.** As regras escritas não proíbem levar a outro hackathon um projeto começado depois de 04/11, desde que o histórico esteja no repo. Apagar o nome do evento de origem não muda nenhuma nota. Mas, se um jurado encontrar o AvisAI no UNMUTE by Agora, uma declaração que foi removida na véspera do prazo parece ocultação, e uma declaração mantida mostra transparência. Se a remoção foi para não confundir quem lê, considerem deixar a origem pelo menos no README (sem commit depois de 01/12). Se houver dúvida, perguntem em oi@hackbrasil.com. Confiram também se os READMEs de `rodar-backend` e `rodar-mobile` dizem a mesma coisa que este, porque versões diferentes nos três repos chamam mais atenção.
-- Entre 01/12 e 12/12, nenhum commit neste repo (X8). A demo na Vercel precisa ficar no ar durante a avaliação: não mexam em variáveis de ambiente nem no projeto da Vercel sem necessidade, porque um redeploy com `VITE_API_BASE_URL` errado derruba o modo API.
-- O trabalho visível continua concentrado nas últimas 36 horas antes do prazo. A CI verde e os 184 testes são o que impede um jurado técnico de ler pressa no histórico.
+- A mudança é boa para a leitura de um jurado de produto ou de dados: uma porta de entrada, links com expectativa e o glossário logo no começo. Ela não pontua sozinha na rubrica, mas reduz a chance de o jurado abrir `/login` e desistir.
+- O README continua longo, com mais de 400 linhas. Quem não instala nada lê só "Comece por aqui" e "Para o júri", e essas duas seções estão no lugar certo.
+- Entre 01/12 e 12/12, nenhum commit neste repo (X8). A demo e o backend precisam ficar no ar durante a avaliação. Não mexam nas variáveis da Vercel nem no ECS sem necessidade, e acompanhem o saldo dos provedores de voz, porque é o único ponto que pode quebrar sem commit.
