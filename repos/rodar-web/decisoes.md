@@ -4,6 +4,7 @@ Decisões que valem só para este repositório. Uma linha por decisão, a mais n
 
 | Data | Decisão | Por quê | Fonte |
 |---|---|---|---|
+| 29/11/2026 | O link **Demo do app mobile** no menu da home abre `/dashboard/mobile-demo` (a demo integrada ao painel), não mais o tour público `/mobile-web`. Sem sessão, o visitante passa por `/login` antes; não entra direto pelo `/demo` | Pedido direto do usuário, que também escolheu manter a passagem pelo `/login` | `HomeNav.tsx`, ainda não commitado no rodar-web |
 | 29/11/2026 | 503 em `POST /demo/ligar` (servidor sem ligação da demo) esconde o cartão "Receba a ligação do agente" até recarregar a página; sem backend configurado o cartão nem aparece | O 503 é de configuração, não erro passageiro: mostrar um cartão que nunca liga contradiz a seção "O que é simulado" | `b73fb91`, merge `033c898` |
 | 29/11/2026 | Falha no ajuste do traçado à via (Routes API) vira cache negativo por rota, até os recursos do mapa serem refeitos | Sem isso, a consulta se repetia a cada tick, contra a regra "uma consulta por rota e em cache" | `ae94839`, merge `033c898` |
 | 29/11/2026 | Campo de celular com `+55` fixo e só DDD + número (máscara enquanto digita); depois da ligação do tour, o AvisAI fala o que o recebedor disse e o que ficou registrado antes de seguir | Pedido do usuário: o visitante digita "15991949763" e o número deve ir sempre como +55DDDNUMERO; e o tour deve contar a resposta do celular antes de passar adiante | `8f74d71`, merge `3c494bb` |
