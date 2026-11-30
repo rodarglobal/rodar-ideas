@@ -20,6 +20,8 @@
 
 **Confirmação de fala para o tour, 29/11 (noite), `98774e6`:** o pedido de fala em `rodar.control` aceita `id`; depois do playout o agente responde a quem pediu `{event: "spoken", id, ok, interrupted}` (também com `ok=false` quando a sessão está encerrando) e anuncia o atributo `rodar.fala_confirmada`. Conferido: 4 testes novos em `tests/test_voice_agent.py`, suíte com 467 testes, `ruff` limpo; tour completo no Firefox Developer com a tela nova (rodar-web `9355b22`), 18/18 etapas com fala e nenhuma troca com o guia falando.
 
+**Ligação real do tour com GPT-Live, 29/11 (noite), `eb2109e`:** a reserva do LiveKit Inference sem crédito passou de `gpt-realtime` para o GPT-Live (`gpt-live-1`, `GPTLiveModel`), que transcreve o recebedor em português (o `gpt-realtime` transcreveu como outro idioma). O GPT-Live recusa `update_instructions` depois do início (dava erro a cada fala): a situação da operação vai por `append_thinking`. Doca/motivo com texto de "não informada"/"nenhum motivo" viram vazios (`contingencia.normalizar_doca`/`normalizar_motivo`). Se o recebedor falou e desligou sem o modelo chamar `registrar_resposta_recebedor`, `ligacoes._vigiar` registra a resposta pela transcrição em vez de `nao_atendida`. Conferido: 3 ligações reais SIP pelo tour (21:10 gpt-realtime registrou doca 1/5 min; 21:21 GPT-Live registrou cedo com doca "não informada"; 21:31 GPT-Live não chamou a ferramenta e virou `nao_atendida` — os dois casos que motivaram as correções); 483 testes, `ruff` limpo. As correções **não foram reconferidas com ligação real** (limite de 3 ligações por IP por hora; o usuário dispensou o novo teste).
+
 **O que prometemos** está em [`ADR-0001`](../../docs/adr/0001-integracao-setup-e-tres-dores.md), [`ideas/rodar.md`](../../ideas/rodar.md), [`ideas/demora-em-docas/descoberta.md`](../../ideas/demora-em-docas/descoberta.md), [`RODAR-CONTEXT.md`](../../RODAR-CONTEXT.md), no deck e nas regras de [`HACKATHON.md`](../../HACKATHON.md).
 
 **Como conferi:**
@@ -119,7 +121,7 @@ Nenhum commit do diff tocou esta área diretamente — **não reconferida nesta 
 
 | Promessa | Estado | Evidência | Por que falta |
 |---|---|---|---|
-| Conversa por voz em tempo real, pt-BR | **Ok** (atualizado em 29/11) | LiveKit Agents + Gemini Live; sem crédito de realtime no LiveKit Inference (429), reserva `gpt-realtime` direto na OpenAI (`voice_agent._modelo_voz`, `091fa5b`); `integracoes/livekit.py`, `/agent/start`, `/sessions` | Crédito do LiveKit Inference esgotado até o próximo ciclo: a voz depende da reserva (custo na conta OpenAI) |
+| Conversa por voz em tempo real, pt-BR | **Ok** (atualizado em 29/11) | LiveKit Agents + Gemini Live; sem crédito de realtime no LiveKit Inference (429), reserva GPT-Live (`gpt-live-1`) direto na OpenAI (`voice_agent._modelo_voz`, `091fa5b`, `eb2109e`); `integracoes/livekit.py`, `/agent/start`, `/sessions` | Crédito do LiveKit Inference esgotado até o próximo ciclo: a voz depende da reserva (custo na conta OpenAI) |
 | O agente pergunta só o que falta e confirma em voz alta | **Ok** | `reportes.registrar` → `pergunte_so_isto` | — |
 | Funciona sem LLM ou com a nuvem fora | **Ok** | `dominio/contingencia.py` (palavras-chave); reaproveitado pelo fallback determinístico da 5e2 | — |
 | Reconhecimento de voz em cabine barulhenta e com sotaques | **Promessa (não testada)** | Nenhum teste ou evidência com áudio real | Exige teste com motoristas reais |
