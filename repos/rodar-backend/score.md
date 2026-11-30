@@ -1,46 +1,38 @@
-# Judge: rodar-backend, 2026-11-29 23:10
+# Judge: rodar-backend, 2026-11-29 23:15
 
-Gatilho: push na main de rodar-backend 9e38349 por HenryFacens. Commit avaliado: 9e38349.
+Gatilho: push na main de rodar-backend 51ae3c5 por HenryFacens. Commit avaliado: 51ae3c5.
 
-**Nota do repo: 17 / 20** (H1+H2) · Eliminatórios: 0 FALHAS, 3 RISCOS · Prazo: faltam ~24h50 para 30/11 23h59 · Variação: **+1** (era 16/20 em `ba5c80f`)
+**Nota do repo: 17 / 20** (H1+H2) · Eliminatórios: 0 FALHAS, 3 RISCOS · Prazo: faltam ~24h45 para 30/11 23h59 · Variação: **0** (era 17/20 em `9e38349`)
 
-Desde a rodada anterior (`ba5c80f`) entraram 2 commits: `14b26c6` fix(voz) e o merge `9e38349`. São 11 arquivos, +152/-40 linhas. É o commit "só de correção, sem nada novo" que a rodada anterior pediu no item 2 do *Maior retorno*, e ele trata os quatro pontos:
-- **"Alô, tchau" não vira mais resposta.** Em `_fechar` (`ligacoes.py`), a transcrição só registra `respondida` se `extrair_doca_previsao` achar doca, previsão ou recusa. Senão, a ligação vai para `nao_atendida`, sai o evento `ligacao_nao_atendida` (a prova da tentativa) e o motorista e o CCO ouvem um texto próprio: "atendeu, mas não passou doca nem previsão". O teste é `test_alo_tchau_nao_vira_resposta_do_recebedor`.
-- **Gateway de voz assinado.** `/v1/voice/context`, `/turn`, `/tool` e `/encerrar` exigem `x-avisai-voz`, um HMAC-SHA256 de `voz:<sessao_id>` com o `AUTH_SEGREDO`, comparado com `hmac.compare_digest`. Sem ele, a resposta é 401. `sessao_da_requisicao` deixou de cair na "sessão ativa mais recente" quando falta o id. Há um teste com 4 combinações inválidas (sem header, só a sessão, assinatura zerada, assinatura de outra sessão). Na AWS, api e voice-agent leem o mesmo segredo do Secrets Manager (`ecs.tf:40`, `common_secrets`).
-- **`INTERRUPT` fora do `speech_lock`.** `session.interrupt(force=True)` roda antes do lock, e o teste novo prova que uma fala longa em curso é cortada sem esperar terminar.
-- **SDK fixado:** `livekit-agents==1.9.0` e `livekit-plugins-openai==1.9.0`, em `requirements.txt` e em `requirements-dev.txt`.
-- **De quebra:** `test_demo.py` trocou `(31) 99157-0000` por `(11) 90000-0000`. A tabela "O que falta para produção" do README agora diz a verdade: só `/v1/chat/completions` continua sem segredo próprio.
+Desde a rodada anterior (`9e38349`) entraram 2 commits: `19d6242` docs(evidence) e o merge `51ae3c5`. O diff tem um arquivo só, `evidence/demo-ao-vivo-2026-11-29.md` (+63 linhas), e **nenhuma mudança de código**. É o item 2 do *Maior retorno* anterior, cumprido pela metade:
+- **Feito: a demo pública foi provada com ligação real.** Uma pessoa fez o tour na Vercel (`rodar-web` `033c898`) contra a AWS. A prova tem duas ligações SIP reais (53 e 54), com doca e previsão registradas pela ferramenta (`1` / `em 20 minutos`, `2` / `às 5 horas`), status `respondida`, despedida do agente e queda da ligação **≈1,7 s e ≈1,8 s** depois do "até mais". Os dados saíram do CloudWatch e do banco. O registro cita as versões no ar (`ba5c80f`, task definitions `:23`/`:21`) e o modelo que atendeu (`gpt-live-1` pela reserva, porque o LiveKit Inference respondeu 429). É o melhor registro que este repo já teve: dá para conferir e virar cena do vídeo.
+- **Faltou: a versão provada não é a que está no ar.** As ligações rodaram em `ba5c80f`, antes do gateway assinado. O próprio arquivo diz que "a assinatura `x-avisai-voz` entre o worker e a api não foi exercitada ao vivo". O caso "alô, tchau" também não foi testado ao vivo.
+- **Também honesto:** a fala ao motorista ficou `entregue: false`, porque no tour não há sessão do motorista aberta, e as ligações de 22:20 a 22:43 travaram por um 404 do stream, um defeito do `rodar-web` (barra dupla na URL). O número de telefone aparece mascarado (`+55•••••`).
 
-**Por que sobe 1:** H2 vai de 8 para 9, porque os quatro defeitos de desenho que o júri técnico acharia lendo `llm.py`, `ligacoes.py` e `voice_agent.py` foram corrigidos com teste, e de um jeito simples e justificado (HMAC por sessão sem infraestrutura nova, segredo já existente). H1 fica em 8: o comportamento que o júri vê melhorou no papel, mas **nada disso foi provado no ar**. Às 23h08 o `/health` ainda mostrava `sha: "ba5c80f"`, e `evidence/` não muda desde 28/11.
+**Por que não sobe:** o H1 9 pedia a prova **da versão que o júri vai ver**. Hoje o júri vê `9e38349`, e o caminho de voz dessa versão depende de um HMAC que ninguém exercitou numa sessão real. Isso segura o H1 em 8 com margem: se o segredo divergir entre api e worker, o agente entra mudo. H2 não muda, porque não houve código novo.
 
 **Conferido nesta rodada:**
-- Li o diff inteiro de `ba5c80f..9e38349`, `_segredo` em `infra/auth.py`, `chat_completions` em `api/llm.py`, os chamadores de `/v1/chat/completions` (`scripts/validar_fluxos.py`, `scripts/avaliar_conversas.py` e os testes, que mandam `?sessao=`, então o fim do fallback não os quebra) e o deploy em `ci.yml` (atualiza `api` e `voice-agent` e espera `services-stable` nos dois).
-- Às 23h08 (-03), o `/health` em `https://d3fy4m7zwukr3x.cloudfront.net/health` mostrou `ok`, `banco_ok`, `llm_upstream`, `livekit_configurada`, `twilio_configurado` e `auth_obrigatoria` em `true`, com `sha: "ba5c80f"`. `9e38349` ainda está em deploy. `recebedor_modo` continua `"rtc"`.
+- Li o diff `9e38349..51ae3c5` (só o arquivo de evidência) e o README nas linhas 28, 36-44, 62, 74-77, 131, 338-340, 448 e 461.
+- Às 23h14 (-03), o `/health` em `https://d3fy4m7zwukr3x.cloudfront.net/health` mostrou `ok`, `banco_ok`, `llm_upstream`, `livekit_configurada`, `twilio_configurado` e `auth_obrigatoria` em `true`, com **`sha: "9e38349"`** (o deploy da correção terminou). `51ae3c5` só tem documentação. `recebedor_modo` segue `"rtc"`, e a ligação do tour usa `sip` pelo `/demo/ligar`.
 - Não rodei a suíte (esta CI não tem pytest nem Postgres). Não abri tour nem ligação, porque gastam crédito e ligam para números reais.
 
 ## Alertas
 
-- **H1, novo: o deploy de `9e38349` ainda não foi conferido, e agora é tudo ou nada para a voz.**
-  - Com o gateway assinado, api e worker precisam do **mesmo** `AUTH_SEGREDO`. Na AWS eles leem o mesmo segredo, então deve funcionar. Mas, se o valor no Secrets Manager estiver vazio ou diferente entre as revisions, cada processo gera um segredo temporário (`_segredo_efemero`) e **toda** chamada do worker volta 401: o agente entra mudo, sem contexto e sem ferramentas. A api recusa subir com segredo curto só se `AUTH_OBRIGATORIA=true`, e o `/health` mostra `true`, o que reduz esse risco.
-  - Durante o rolling deploy, um worker antigo (sem assinatura) que ainda atende uma sessão fala com a api nova e recebe 401. O efeito é passageiro, mas não façam o tour durante o deploy.
-  - O mesmo vale localmente: com `AUTH_SEGREDO` vazio e `AUTH_OBRIGATORIA=false`, api e worker no Compose assinam com segredos diferentes e a voz para. O README manda preencher `AUTH_SEGREDO` (linha 115), mas não diz que sem ele a voz não funciona.
-  - Correção: depois do deploy, confira se o `/health` mostra `9e38349` e faça **uma** sessão de voz com uma ferramenta chamada. Se quiser cobrir a falha silenciosa, o worker pode logar como erro o primeiro 401 do gateway.
-- **H1, sem mudança: `evidence/` parada desde 28/11 (`09e6a6b`).** A despedida (`88c1760`), a reserva GPT-Live (`eb2109e`) e agora esta correção não têm nenhuma ligação real registrada com `sha`. É o que segura o H1 em 8.
-- **RISCO (S5), sem mudança:** o README continua sem o link do vídeo de até 3 min. O lugar dele é o comentário HTML da linha 44.
-- **Declaração incompleta, sem mudança:** a linha 79 ainda diz que "a conversa de voz em tempo real não passa por essa API, só pelo LiveKit Inference", e a linha 131 fala em "Gemini Live", mas com crédito esgotado a voz vai à OpenAI (GPT-Live) pela reserva (linhas 462 e 471). "Serviços externos" (linha 76) ainda não cita a OpenAI Realtime/GPT-Live. O trunk SIP e `/demo/*` continuam fora de "Simulado / pré-existente". A contagem de testes (483) ficou para trás com os 3 testes novos.
-- **H2, menor: `nao_atendida` agora cobre também "atendeu e não respondeu".** O texto do evento separa os dois casos, mas o status é o mesmo. Para o CCO e para a prova de estadia isso basta; quem ler o modelo de dados pode estranhar. Um `atendida=True` já existe no evento, então não precisa mudar.
-- **H2, menor: `/v1/chat/completions` continua sem assinatura.** Está declarado no README como item de produção, e é só o gateway de texto dos scripts. A assinatura de voz não tem validade nem nonce (é fixa por sessão), o que basta para uma rede interna e um id que expira com a sessão.
-- **RISCO (H1 na avaliação e custo), sem mudança:** `_ip()` continua confiando em `X-Forwarded-For[0]`, `/demo/tour` e `/demo/sessao` continuam sem teto global e o limitador fica em memória. Alarme de gasto na OpenAI e no LiveKit: precisa de humano.
-- **RISCO (X6 e abuso), sem mudança:** `/demo/ligar` disca para números digitados por quem tem um token de `/auth/sso`, que não pede senha. A voz do visitante vai à OpenAI pela reserva sem essa ida estar declarada.
-- **Herdados:** `chamados.monitorar` em paralelo com `loop_escalonamento`, `twilio_atendida` ambíguo, a 5e em 3/4.
-- **STATUS desatualizado:** `repos/rodar-backend/STATUS.md` vai até `eb2109e` e não cita `88c1760` (despedida) nem `14b26c6` (esta correção). Não há item marcado **Ok** que falte no código.
+- **H1, principal: nenhuma sessão de voz passou por `9e38349`, a versão no ar.** O gateway assinado é tudo ou nada: se api e worker não tiverem o mesmo `AUTH_SEGREDO`, toda chamada do worker volta 401 e o agente fica mudo, sem contexto e sem ferramentas. Na AWS os dois leem o mesmo segredo e `auth_obrigatoria=true`, então o risco é baixo, mas ainda não foi provado. Correção: **um** tour igual ao de 22:55 (uma ligação basta), registrado no mesmo arquivo com `sha 9e38349`.
+- **RISCO (S5), sem mudança:** o README continua sem o link do vídeo de até 3 min. O placeholder ainda está na linha 44.
+- **Declaração incompleta, sem mudança e agora contradita pela própria evidência:** o arquivo novo prova que a voz da demo é `gpt-live-1` na OpenAI. Mesmo assim, o README fala só em Gemini Live nas linhas 28, 62, 74, 77, 131, 338, 340 e 461, e "Serviços externos" (linha 76) não cita a OpenAI Realtime/GPT-Live como destino do áudio. Só a linha 448 menciona a reserva. Um jurado de dados/ML que leia o README e depois a evidência vai ver a contradição. O trunk SIP e `/demo/*` continuam fora de "Simulado / pré-existente".
+- **Evidência não ligada:** a linha 38 do README ("Ver sem instalar nada") aponta para `evidence/validacao.md` (`8b303db`), mas não para `evidence/demo-ao-vivo-2026-11-29.md`. A melhor prova de H1 do repo está escondida.
+- **RISCO (X6 e abuso), sem mudança:** `/demo/ligar` disca para números digitados por quem tem um token de `/auth/sso`, que não pede senha, e a voz de quem atende vai à OpenAI sem isso estar declarado. Na evidência, o número aparece mascarado, como deve ser.
+- **RISCO (H1 na avaliação e custo), sem mudança:** o LiveKit Inference está sem crédito (429), então toda a voz da avaliação depende do saldo da chave OpenAI. `_ip()` confia em `X-Forwarded-For[0]`, `/demo/tour` e `/demo/ligar` não têm teto global e o limitador fica em memória. Alarme de gasto: precisa de humano.
+- **H2, herdados:** `/v1/chat/completions` sem assinatura (declarado), `chamados.monitorar` em paralelo com `loop_escalonamento`, `nao_atendida` cobrindo também "atendeu e não respondeu", `twilio_atendida` ambíguo, 5e em 3/4.
+- **STATUS desatualizado:** `repos/rodar-backend/STATUS.md` vai até `eb2109e` e não cita `88c1760` (despedida), `14b26c6` (gateway assinado) nem esta evidência. Também diz que o painel não mostra o link do recebedor e que a ligação "nunca é atendida de verdade" (item 4 do Resumo), mas as ligações 53 e 54 foram atendidas em modo `sip` pelo tour. Não há item **Ok** que falte no código.
 
 ## Pontuação
 
 | # | Critério | Nota (0-10) | Justificativa |
 |---|---|---|---|
-| H1 | Execução técnica | 8 | Mantém. A API está no ar com banco, LLM e LiveKit em `true` (`sha ba5c80f`), e as correções tornam o fim da ligação ao recebedor honesto: "alô, tchau" vira tentativa registrada, não resposta falsa, e a resposta ao motorista corta a fala em curso. O 9 continua fora de alcance: `9e38349` não está no ar, não há prova em `evidence/` com `sha` desde 28/11, e o gateway assinado cria uma falha de tudo ou nada para a voz que ainda não foi conferida com uma sessão real. |
-| H2 | Implementação técnica | 9 | Sobe 1. Os quatro defeitos que a rodada anterior apontou saíram com teste: HMAC por sessão com `compare_digest` e 4 casos negativos, o fim do fallback "sessão mais recente", a regra de "só é resposta se tiver doca, previsão ou recusa" com o caso "alô, tchau" e o `INTERRUPT` fora do lock com uma fala longa simulada. O SDK está fixado. O README registra o que ainda falta (`/v1/chat/completions`). Fica abaixo de 10 pelo IP confiado ao cliente, pelo limitador em memória, pelos dois mecanismos de escalonamento em paralelo e pela falha silenciosa quando o segredo diverge. |
+| H1 | Execução técnica | 8 | Mantém, agora com prova pública. A demo HTTPS está no ar (`/health` 200 com banco, LLM e LiveKit, `sha 9e38349`), e `evidence/demo-ao-vivo-2026-11-29.md` mostra duas ligações reais em que o recebedor diz doca e previsão, o backend grava o que ele disse e o agente se despede e desliga em menos de 2 s. O 9 não vem porque a prova é de `ba5c80f`: a versão no ar mudou o caminho de voz (HMAC) e nenhuma sessão passou por ela. Também pesam a voz dependendo de um modelo reserva por falta de crédito e a fala ao motorista não entregue no tour. |
+| H2 | Implementação técnica | 9 | Mantém, porque não houve código novo. A evidência reforça a observabilidade: o registro foi montado só com logs do CloudWatch, `GET /ligacoes` e `/eventos`, com o `sha` nas task definitions, e isso mostra que a operação é rastreável. Fica abaixo de 10 pelo IP confiado ao cliente, pelo limitador em memória, pelos dois mecanismos de escalonamento em paralelo e pela falha silenciosa quando o segredo diverge. |
 | H3 | Impacto | avaliado no projeto | Não pontuado aqui. |
 | H4 | Comunicação | avaliado no projeto | Não pontuado aqui. O link do vídeo falta no README. |
 | | **Total** | **17/20** | |
@@ -49,39 +41,40 @@ Desde a rodada anterior (`ba5c80f`) entraram 2 commits: `14b26c6` fix(voz) e o m
 
 | # | Regra | Status | Nota |
 |---|---|---|---|
-| X1 | Público, criado depois de 04/11 21h, sem fork | OK | Primeiro commit em 22/11/2026 05h42 |
+| X1 | Público, criado depois de 04/11 21h, sem fork | OK | Primeiro commit em 22/11/2026 |
 | X2 | Sem código anterior não público | OK, precisa de humano | Declarado no README |
 | X3 | Licença | OK | MIT |
-| X4 | Público até 15/12 | OK | Público e não é fork, criado em 22/11/2026 |
-| X6 | Sem dado pessoal real | **RISCO** | Os literais são fictícios: `+5519900000002` (`.env.example`, `settings.py`), `+5511900000001` (`seed.py`), `demo.py:128` é mensagem de erro, e `test_demo.py` agora usa `(11) 90000-0000`. O risco está no comportamento: `/demo/ligar` disca para números de terceiros e a voz do visitante vai à OpenAI sem declaração |
-| Segredo no git | — | OK | Nenhum `.env` nem credencial versionada. `secrets_app.tf` só tem `CHANGE_ME` |
-| Mocks e terceiros | Declarados no README | OK, com ressalva | Falta a OpenAI Realtime/GPT-Live em "Serviços externos", as linhas 79 e 131 contradizem a reserva, e faltam o trunk SIP e `/demo/*` em "Simulado / pré-existente" |
-| Link da demo | README | OK | Painel na Vercel e API no CloudFront (200 com banco, `ba5c80f`) |
+| X4 | Público até 15/12 | OK | Público, não é fork |
+| X6 | Sem dado pessoal real | **RISCO** | Os literais são fictícios: `+5519900000002` (`.env.example:43`, `settings.py:40`), `+5511900000001` (`seed.py:36`), e `demo.py:128` é texto de exemplo. A evidência nova mascara o número real. O risco está no comportamento: `/demo/ligar` disca para números de terceiros e a voz vai à OpenAI sem declaração |
+| X7/X8 | Prazo e congelamento | OK | main em dia. A partir de 01/12, nenhum commit |
+| Segredo no git | — | OK | Nenhum `.env` nem credencial versionada |
+| Mocks e terceiros | Declarados no README | OK, com ressalva | OpenAI Realtime/GPT-Live fora de "Serviços externos", e o README fala só em Gemini Live, contra a evidência. Trunk SIP e `/demo/*` fora de "Simulado / pré-existente" |
+| Link da demo | README | OK | Painel na Vercel e API no CloudFront (200, `9e38349`) |
 | Link do vídeo | README | RISCO | Ausente (placeholder na linha 44) |
 
 Saída resumida de `sh scripts/check-rules.sh ../rodar-backend`:
-- **0 FALHAS e 2 RISCOS.** Somando o RISCO X6 que vem do comportamento da Demo, esta rodada fecha com **3 RISCOS**.
-- Deram OK: X1 (22/11 05h42), X4, X3, X7/X8 (main em dia) e o README com instruções, dependências, demo HTTPS, simulado e terceiros. Nenhum `.env` nem credencial versionados.
+- **0 FALHAS e 2 RISCOS.** Somando o RISCO X6 que vem do comportamento do `/demo/ligar`, esta rodada fecha com **3 RISCOS**.
+- Deram OK: X1 (22/11), X4, X3, X7/X8 (main em dia) e o README com instruções, dependências, demo HTTPS, simulado e terceiros. Nenhum `.env` nem credencial versionados.
 - RISCO S5: o README não tem o link do vídeo de até 3 min.
-- RISCO X6: telefones aparentemente fictícios em `.env.example:43`, `settings.py:40` e `seed.py:36` e `:105`, mais o exemplo em `demo.py:128`. Conferi e são fictícios.
+- RISCO X6: telefones em `.env.example:43`, `settings.py:40` e `seed.py:36`, mais o exemplo em `demo.py:128`. Conferi e são fictícios.
 
 ## Maior retorno
 
-1. **Link do vídeo na linha 44 do README e declarações corrigidas, até a tarde de 30/11.**
-   - Cite a OpenAI Realtime/GPT-Live em "Serviços externos" (linha 76) e corrija as linhas 79 e 131.
-   - Acrescente `/demo/*` e o trunk SIP em "Simulado / pré-existente". Diga, junto de `AUTH_SEGREDO`, que sem ele a voz para.
-   - **S5 RISCO→OK.** É o item mais barato e o único desta lista que pode custar a submissão.
-2. **Provar `9e38349` no ar e registrar em `evidence/`.**
-   - Espere o `/health` mostrar `9e38349`. Faça um tour completo na Vercel contra a AWS, com uma ligação real ao recebedor que termine na despedida, e uma segunda em que o recebedor diga só "alô, tchau".
-   - Registre o `sha`, o modelo que atendeu, a doca e a previsão registradas, o que o motorista ouviu e o tempo até a ligação cair.
-   - **H1 8→9 = +1.** Também confirma que o gateway assinado não deixou a voz muda, e a gravação serve de cena para o vídeo.
-3. **Parar de mexer no código de voz.**
-   - Depois do item 2, só commit de documentação. Se o item 2 achar defeito, só a correção mínima com teste, e repita o item 2.
-   - **Protege H1 8 e H2 9** nos 12 dias de código congelado (01/12 a 12/12, X8). Um quarto commit no caminho de voz sem prova em produção pode derrubar a cena principal da demo, e aí não há como corrigir.
+1. **Uma ligação real em `9e38349`, acrescentada ao arquivo de evidência.**
+   - Faça o mesmo tour de 22:55, com uma ligação só, e anote o `sha`, a doca e a previsão, a despedida e o tempo até cair. Se der, registre também um "alô, tchau" que termine `nao_atendida`.
+   - **H1 8→9 = +1.** Também prova que o HMAC não deixou a voz muda, que hoje é o maior risco para a cena principal do vídeo.
+2. **README alinhado ao que está no ar, num commit só de documentação, até a tarde de 30/11.**
+   - Coloque o link do vídeo na linha 44 e o link de `evidence/demo-ao-vivo-2026-11-29.md` na linha 38.
+   - Cite a OpenAI GPT-Live em "Serviços externos" (linha 76) como o modelo que atende hoje, e ajuste as linhas 28, 62 e 131. Acrescente `/demo/*` e o trunk SIP em "Simulado / pré-existente".
+   - **S5 RISCO→OK** e protege H2 9 contra a contradição entre README e evidência. É o item mais barato e o único que pode custar a submissão.
+3. **Congelar o código de voz já.**
+   - Depois do item 1, só documentação. Se o item 1 achar defeito, faça só a correção mínima, com teste, e repita o item 1.
+   - Confira o saldo da chave OpenAI e ponha um alarme de gasto, porque o LiveKit Inference está sem crédito e toda a avaliação passa pela reserva.
+   - **Protege H1 8 e H2 9** nos 12 dias congelados (X8). Sem saldo, a demo fica muda e o júri avalia só pelo vídeo (item 7.3).
 
 ## Observações
 
-- São quatro commits seguidos no D-1 no caminho de voz. Este foi o certo: só correções, todas com teste, sem funcionalidade nova. Falta fechar o ciclo com uma ligação real registrada.
-- Confirmem que a chave OpenAI de produção tem saldo e acesso a `gpt-live-1`, e exponham no `/health` qual modelo de voz está ativo.
-- Deixem documentado no `infra/README.md` como desligar o tour e o `/ligar` só pela configuração. De 01/12 a 12/12 não pode haver commit (X8).
-- Na próxima rodada, confiram se o `/health` mostra `9e38349` ou um commit posterior.
+- A evidência nova é exemplar: diz que as ligações foram em `ba5c80f`, não em `9e38349`, e registra a fala ao motorista não entregue e as tentativas que travaram no 404. Falta repetir a mesma prova com a versão no ar.
+- A cena das ligações 53 e 54 ("Doca 1 daqui 20 minutos tá livre", e o agente confirma e desliga) explica o produto para um júri sem gente de logística melhor do que qualquer tabela. Usem no vídeo.
+- Exponham no `/health` qual modelo de voz está ativo (Gemini ou reserva), para que a ida da voz à OpenAI apareça na demo e não só no log.
+- Deixem documentado no `infra/README.md` como desligar o tour e o `/demo/ligar` só pela configuração. De 01/12 a 12/12 não pode haver commit (X8).
