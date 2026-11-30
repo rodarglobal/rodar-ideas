@@ -1,35 +1,43 @@
-# Judge: rodar-web, 2026-11-29 23:23
+# Judge: rodar-web, 2026-11-29 23:45
 
-Gatilho: push na main de rodar-web 7432537 por HenryFacens. Commit avaliado: 7432537.
+Gatilho: push na main de rodar-web 27b37b4 por HenryFacens. Commit avaliado: 27b37b4.
 
 **Nota do repo: 16 / 20** (H1+H2)
 
-Desde o score de `033c898` (16/20, 29/11 22:46) entraram 3 commits, todos pequenos:
+Desde o score de `7432537` (16/20, 29/11 23:23) entrou um commit, `27b37b4` ("feat(home): relatos de campo de Sorocaba e Itu como evidência de impacto"), com 8 arquivos e +149/−6 linhas:
 
-- `0ef62bf` (merge `d2b1bbd`): o exemplo no comentário de `formatMobileInput` (`src/features/receiver-call/model.ts`) troca um número de celular com cara de real (DDD 15) por `11900000000`. Isso fecha um risco de X6 no código atual. O número antigo continua no histórico do git (ver *Observações*).
-- `7432537`: o link **Demo do app mobile** do menu da home (`HomeNav.tsx:36`) deixa de apontar para `/mobile-web`, que é pública, e passa a apontar para `/dashboard/mobile-demo` (`APP_ROUTES.mobileDemo`), que está dentro de `RequireSession` (`router.tsx:26,89`). Sem sessão, o jurado agora passa por `/login` antes de ver a demo. Foi decisão do time (`STATUS.md`, topo), e o login da Demo não pede senha. Mesmo assim, é um passo a mais no caminho que o júri vai clicar.
+- `evidence/validacao-campo.md` (novo): conversas informais com pessoas de dois recebedores de alimentos, um supermercado em Sorocaba (espera de até 2 dias) e uma distribuidora em Itu (até 10 dias). O registro não cita empresas nem pessoas e declara os limites: relatos, sem medição, amostra de conveniência e nenhum piloto.
+- Home: nova seção **Em campo** (`#campo`, componente `HomeField`), entre a calculadora e "Como funciona", em pt-BR e en. A estadia de cada relato sai de `fieldReportStay` → `stayValue`, a mesma regra da Demo. Conferi a conta: 48 h com carreta de 30 t dá 43 × 30 × R$ 2,50 = R$ 3.225, e 240 h dá R$ 17.625. Bate com o texto do `evidence/`.
+- README: um bullet novo em "Por que importa", o link em "Ver sem instalar nada" e a seção "O que é simulado" atualizada.
 
-Não rodei `npm ci`/testes neste ciclo. O diff é de 2 linhas de JSX e 1 de comentário, sem lógica nova. O último run local completo (`033c898`) deu 171/171 testes, typecheck, lint e build ok. Em `rodar-web-beta.vercel.app`, `/home` e `/dashboard/mobile-demo` respondem 200 (o SPA sempre responde 200; o redirecionamento para `/login` acontece no cliente).
+É conteúdo e apresentação. Não muda o fluxo da demo, as rotas nem a integração com o backend. Por isso H1 e H2 ficam onde estavam. O ganho deste commit vai para o **H3 do projeto**, que não se pontua aqui.
 
-`sh scripts/check-rules.sh ../rodar-web` deu **0 FALHA e 2 RISCOS**: S5 (o README não tem o link do vídeo de até 3 min) e X6 (CPF `000.000.000-00` e `+5511999999999` em texto de validação, que são placeholders). X1, X3, X4 e X7/X8 estão OK. Falta cerca de 1 dia para 30/11 23h59.
+Não rodei `npm ci` nem os testes neste ciclo: o checkout da CI não tem `node_modules`, e o diff é um componente de apresentação com uma função de uma linha. O último run local completo (`033c898`) deu 171/171 testes, e typecheck, lint e build passaram. `fieldReportStay` e `HomeField` não têm teste novo.
+
+Saída de `sh scripts/check-rules.sh ../rodar-web`: **0 FALHA e 2 RISCOS**.
+
+- X1, X3 (MIT) e X4 (público, não é fork): OK. Primeiro commit em 22/11/2026.
+- S4 e S5: o README tem execução, dependências, demo HTTPS, o que é simulado e os terceiros. **RISCO:** falta o link do vídeo de até 3 min.
+- X6: nenhum `.env` nem credencial. **RISCO** de possíveis CPF ou telefone em `docs/RODAR-telas/.../04-trip-dispatch-cadastro/index.html:79` e `src/assets/locales/dispatch.ts:62,216,292,446`. São placeholders (`+5511999999999` em texto de validação E.164).
+- X7 e X8: a main está em dia com o remote. Falta 1d0h para 30/11 23h59.
 
 ## Alertas
 
-- **RISCO S5 (vídeo), com menos de 25h de prazo:** `README.md:39` ainda é o comentário `<!-- Vídeo de 3 min do Hack Brasil: incluir a linha aqui antes de 30/11. -->`. O `tour.mp4` de 1 min 9 s não substitui o vídeo da submissão. É o único entregável que falta neste repo e conta para o projeto inteiro (S5/X7).
-- **Atrito novo na demo (H1):** "Demo do app mobile" no menu da home agora cai em `/login` para quem não tem sessão. O jurado que clicar ali antes de "Ver a demo" encontra uma tela de login, sem saber que não precisa de senha. Isso é exatamente o que o item 7.4 pune: quem não consegue ver não pontua. O rodapé (`HomeFooter.tsx`) continua em `/mobile-web`, então os dois links da mesma demo levam a lugares diferentes. Alternativa: manter `/mobile-web` no menu, ou fazer o link passar por `DEMO_ENTRY` (que já cria a sessão) com destino em `mobile-demo`.
-- **Push às 23:21 de 29/11.** Cada push a partir daqui é risco para o que o vídeo vai mostrar. Grave sobre um commit com CI verde e congele `/home`, `/demo` e `MobileWebDemoPage`.
-- **Pendente do ciclo anterior:** o tour com ligação real na URL pública ainda não foi conferido depois de `e1a39f7` (a correção da barra dupla no `/cco/stream`).
-- **STATUS desatualizado:** o `STATUS.md` do time diz que o link do menu está "Não commitado (29/11)". Ele já está em `7432537`. O `STATUS.md` também não cita `0ef62bf`, e as linhas de testes ainda dizem "146", quando hoje são 171. O README (linha 35) diz "156 no web". Nada marcado como **Ok** falta no código. Quem atualiza é o time, com `/registrar rodar-web`.
+- **RISCO S5 (vídeo), com cerca de 24h de prazo:** `README.md:40` ainda é o comentário `<!-- Vídeo de 3 min do Hack Brasil: incluir a linha aqui antes de 30/11. -->`. É o único entregável que falta neste repo, e ele vale para o projeto inteiro (S5/X7). O `tour.mp4` de 1 min não substitui o vídeo.
+- **Push às 23:45 de 29/11, com mudança visível na home.** A seção nova muda a página que o vídeo vai mostrar. Grave o vídeo sobre um commit com CI verde e, depois de gravar, congele `/home`, `/demo` e `MobileWebDemoPage`.
+- **Pendente de ciclos anteriores (H1):** o link "Demo do app mobile" do menu (`HomeNav.tsx:36`) continua indo para `/dashboard/mobile-demo`, que passa por `/login` sem sessão. O rodapé continua em `/mobile-web`. Também falta conferir o tour com ligação real na URL pública depois de `e1a39f7`.
+- **Exagero na seção nova:** o título do terceiro cartão, "A causa é a falta de aviso.", afirma como fato o que o `evidence/` chama de "Na nossa leitura". Os entrevistados falaram em "falta de planejamento antecipado da chegada". Um jurado de dados vai notar o salto. Afeta o H3 do projeto, não a nota deste repo.
+- **STATUS desatualizado:** o `repos/rodar-web/STATUS.md` ainda tem como commit verificado `033c898`. Ele dá o link do menu como "Não commitado", mas a mudança já está em `7432537`, e não cita `0ef62bf` nem `27b37b4`. A contagem de testes também está velha: o STATUS diz 146 e o README (linha 35) diz 156, mas são 171. Nada marcado como **Ok** falta no código. Quem corrige é o time, com `/registrar rodar-web`.
 
 ## Pontuação
 
 | # | Critério | Nota (0-10) | Justificativa |
 |---|---|---|---|
-| H1 | Execução técnica | 8 | A demo pública está no ar e o botão "Ver a demo" (`/demo`) continua entrando sem login. Os fluxos que o ciclo anterior estabilizou não foram tocados: o stream do tour depois da ligação e o cartão que some no 503. O link do menu que agora exige login é um passo para trás pequeno, mas visível para o júri. Ele não derruba a nota porque o login não tem senha e o CTA principal continua direto. Não sobe a 9 porque ainda falta prova de várias execuções do tour com ligação real na URL pública e falta o vídeo de 3 min. |
-| H2 | Implementação técnica | 8 | Sem mudança estrutural. Continua valendo: contrato de `/cco/estado` testado, URL do stream como função pura com teste, `useSyncExternalStore` para a disponibilidade da ligação, CI com lint, typecheck, testes, build e e2e Playwright, e integrações não triviais bem usadas (LiveKit, SSE, Google Routes). Não chega a 9 por causa do `MobileWebDemoPage.tsx` de cerca de 1.230 linhas, da falta de teste do 503 e do cache negativo, da contagem de testes do README defasada e de dois links da mesma demo apontando para rotas diferentes. |
-| H3 | Impacto | avaliado no projeto | Sem nota. |
-| H4 | Comunicação | avaliado no projeto | Sem nota. O vídeo de 3 min ainda não está no README. |
-| | **Total do repo** | **16/20** | Igual ao anterior. |
+| H1 | Execução técnica | 8 | A demo pública segue no ar e o botão "Ver a demo" (`/demo`) continua entrando sem login. A seção "Em campo" é estática e calcula a estadia com a mesma `stayValue` da Demo, então não acrescenta caminho que possa quebrar. Não sobe a 9 por três motivos: falta o vídeo de 3 min, falta prova de vários tours com ligação real na URL pública, e o link do menu ainda passa por `/login`. |
+| H2 | Implementação técnica | 8 | O commit segue o padrão do repo: os dados ficam em `model.ts` (`HOME_FIELD_REPORTS`), os textos no i18n em pt-BR e en, a regra de negócio não é duplicada (usa `stayValue`), o HTML é acessível (`aria-labelledby`, `home-sr-only`) e os limites estão declarados no README. O resto continua valendo: contrato de `/cco/estado` testado, CI com lint, typecheck, testes, build e e2e, e LiveKit, SSE e Google Routes bem usados. Não chega a 9 por quatro motivos: `MobileWebDemoPage.tsx` tem cerca de 1.230 linhas, faltam testes do 503 e de `fieldReportStay`, a contagem de testes no README está defasada, e a mesma demo tem dois links que levam a rotas diferentes. |
+| H3 | Impacto | avaliado no projeto | Sem nota aqui. Os relatos de campo são o primeiro contato com recebedores reais, ainda sem medição. |
+| H4 | Comunicação | avaliado no projeto | Sem nota aqui. O vídeo de 3 min ainda não está no README. |
+| | **Total do repo** | **16/20** | Igual ao anterior (`7432537`). |
 
 ## Eliminatórios
 
@@ -39,21 +47,22 @@ Não rodei `npm ci`/testes neste ciclo. O diff é de 2 linhas de JSX e 1 de come
 | X2 | Nenhum código privado anterior ao evento | OK | O README declara a origem no UNMUTE by Agora, de 21 e 22/11, nos mesmos repos |
 | X3 | Licença | OK | MIT |
 | X4 | Público até 15/12 | OK | Público e não é fork |
-| X6 | Sem dado pessoal real | OK (com ressalva) | O código atual só tem placeholders. `0ef62bf` tirou um celular com cara de real de um comentário, mas ele segue no histórico do git. Não aparece na demo |
+| X6 | Sem dado pessoal real | OK (com ressalva) | Os relatos de campo não citam empresa, pessoa nem cargo. Os achados do script são placeholders. Um celular com cara de real que foi removido em `0ef62bf` segue no histórico do git, fora da demo |
 | — | Segredo no git | OK | Só o `.env.example` |
-| — | Mocks declarados no README | OK | Seção "O que é simulado" (linha 304) |
-| — | Terceiros declarados | OK | Google Maps, Routes API, OSRM/OSM, LiveKit e SIP do backend |
+| — | Mocks declarados no README | OK | A seção "O que é simulado" agora também descreve a seção "Em campo" e a origem dos números dela |
+| — | Terceiros declarados | OK | Google Maps, Routes API, OSRM/OSM, LiveKit e o SIP do backend |
 | S4 | Link de demo HTTPS no README | OK | `rodar-web-beta.vercel.app/home` e `/demo` |
-| S5 | Link do vídeo de até 3 min no README | **RISCO** | Ausente (linha 39) |
+| S5 | Link do vídeo de até 3 min no README | **RISCO** | Ausente (linha 40) |
 
 ## Maior retorno
 
-1. **Gravar o vídeo de até 3 min e pôr o link na linha 39 do README.** Abra com "Seu caminhão ficou 11h40 na doca", entre por `/demo`, mostre a ligação real e o AvisAI repetindo a doca e termine com a estadia em R$. Isso fecha o RISCO S5. **H1 8→9 = +1**, e é o que mais pesa no H4 do projeto.
-2. **Tirar o login do caminho do link "Demo do app mobile"**: voltar para `/mobile-web` ou entrar pelo `DEMO_ENTRY` com destino na demo mobile. É uma linha, sem risco. **Evita H1 8→7 (−1)** se o jurado clicar no menu e parar no login.
-3. **Fazer 3 tours completos com ligação real na URL pública antes de gravar e registrar o resultado com `/registrar`.** Prova que `e1a39f7` resolveu o travamento em produção. **Evita H1 8→7 (−1)** e sustenta o 9 do item 1.
+1. **Gravar o vídeo de até 3 min e pôr o link na linha 40 do README.** Abra com o caminhão parado na doca: "11h40 em média, e até 10 dias no pior caso que ouvimos em Itu". Entre por `/demo`, mostre a ligação real e termine com a estadia em R$. Isso fecha o RISCO S5. **H1 8→9 = +1**, e é o que mais pesa no H4 do projeto.
+2. **Voltar o link "Demo do app mobile" do menu para `/mobile-web`, ou passá-lo pelo `DEMO_ENTRY`.** É uma linha e tem que ir antes de gravar. **Evita H1 8→7 (−1)** se o jurado clicar no menu e parar no login.
+3. **Fazer 3 tours completos com ligação real na URL pública e registrar o resultado com `/registrar`.** Na mesma passada, trocar o título "A causa é a falta de aviso." por algo fiel ao relato, como "A causa: ninguém sabe quando o caminhão chega". **Evita H1 8→7 (−1)** e protege o H3 do projeto de um jurado cético.
 
 ## Observações
 
-- O celular removido em `0ef62bf` continua visível no histórico público do repo. Se for de alguém do time, é dado da própria pessoa e não aparece na demo, então não configura X6. Se for de terceiro, avalie, mas **não reescreva o histórico**: a regra 4 do projeto proíbe, e isso apagaria os trailers do roadmap.
-- O assunto dos merges (`merge: ...`) não segue o formato convencional. Não afeta a nota.
+- Os relatos ("até 10 dias", "todos disseram que faz sentido") são o tipo de evidência que o júri de dados e de produto lê com desconfiança. O `evidence/` é honesto sobre isso. A nota alta em H3 só vem com o próximo passo que o próprio documento propõe: uma rota medida antes e depois.
+- O autor do commit usa o e-mail de um domínio corporativo. Isso não afeta nenhuma regra, mas vale confirmar que nada do trabalho ou dos relatos vem de material interno não público de um empregador (X2 trata de código, não de conversas).
+- O caminho do repo que chegou na tarefa (`/home/runner/work/rodar-web`) não existe. Avaliei o checkout que está em `/home/runner/work/rodar-ideas/rodar-web`, no HEAD `27b37b4`.
 - A partir de 01/12 e até 12/12, nenhum commit neste repo (X8).
