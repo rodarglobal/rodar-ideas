@@ -1,68 +1,69 @@
-# Judge: rodar-web, 2026-11-30 19:44
+# Judge: rodar-web, 2026-11-30 20:02
 
-Gatilho: push na main de rodar-web 620ee7e por HenryFacens. Commit avaliado: 620ee7e.
+Gatilho: push na main de rodar-web b06a1a6 por L0G1C06. Commit avaliado: b06a1a6.
 
 **Nota do repo: 16 / 20** (H1+H2)
 
-Desde o último score (`17c8489`, 16/20, 30/11 18:53), entraram três merges:
+Desde o último score (`620ee7e`, 16/20, 30/11 19:44), entraram dois commits:
 
-- `e59ee46` (merge `4b54c66`), só no README: a mesma tabela de repositórios nos quatro READMEs. A linha do `rodar-keycloak` encolheu para "não testado em produção, só faltou ligar no backend". Ela deixou de dizer "roda só localmente" e "não está ligado à demo".
-- `06e2d7d` (merge `fddc7aa`), só no README: a frase de apresentação da submissão entra em *Para o júri*. O texto sobre o número do visitante fica mais preciso ("a fala nessa ligação da demo não é gravada nem transcrita"). Os relatos de campo agora dizem "ainda sem piloto", e o total de testes passa a 841 (186 no web).
-- `b41fd47` (merge `620ee7e`), código: versão em texto da landing. `src/features/home/staticContent.ts` (172 linhas) monta blocos a partir dos mesmos locales da home. Um plugin de build em `vite.config.ts` injeta esse HTML escondido (`clip-path:inset(50%)`) dentro do `#root`, onde o React o substitui ao montar, e publica `/llms.txt`. O plugin falha o build se o `#root` sumir ou se o conteúdo não for gerado. Há 2 testes novos em `tests/home.test.mjs`: sem `{{marcador}}` sobrando, todas as fontes com link, R$ 525, 11h40, Sorocaba/Itu e nenhum `<script>`.
+- `f469a41` (merge `09380ad`), código pequeno: a versão em texto (`/llms.txt` e o bloco escondido no HTML) agora mostra a conta 6h40 → R$ 525 com a fração de hora, diz que o texto aparece em qualquer endereço e inclui o link do `/mobile-web`. Mexe em `src/assets/locales/home.ts` e `staticContent.ts` e acrescenta 2 asserções em `tests/home.test.mjs`. A landing no navegador não muda.
+- `b06a1a6`, só no README: **o link do vídeo entra.** O comentário reservado em `README.md:47` virou uma linha da tabela *Comece por aqui*: `https://youtu.be/1K5iVs-vpV0`, descrita como "Explicação do projeto RODAR".
 
-**Conferido agora (19:44):**
+**Conferido agora (20:02):**
 
-- `npm ci`, `npm test` **186/186**, `npm run lint` limpo e `npm run build` ok. O build só avisa que há chunk acima de 500 kB.
-- Em produção, `/home`, `/dashboard`, `/dashboard/mobile-demo`, `/mobile-web` e `/llms.txt` responderam 200. O HTML publicado de `/dashboard` já traz `id="rodar-texto"`, ou seja, o deploy está em dia com a main.
-- O `/health` do backend responde `ok`, `banco_ok`, `livekit_configurada`, `twilio_configurado`, `sip_configurado` e `demo_ligacao` true, no sha `03f5f28`. Isso mostra configuração, não saldo de crédito de voz.
+- `npm ci`, `npm test` **186/186**, `npm run lint` limpo (183 arquivos) e `npm run build` ok. O build só avisa que há chunk acima de 500 kB.
+- Em produção, `/home`, `/dashboard`, `/dashboard/mobile-demo`, `/mobile-web` e `/llms.txt` responderam 200. O `/llms.txt` publicado já tem o link do `/mobile-web`, então o deploy está em dia com `f469a41`.
+- O `/health` do backend responde `ok`, `banco_ok`, `livekit_configurada`, `twilio_configurado`, `sip_configurado` e `demo_ligacao` true, no sha `c659e1a`. Isso mostra configuração, não saldo de crédito de voz.
+- O oEmbed do YouTube responde 200 para o vídeo, título "hackbrasil 2026 v3 legendado". Isso indica que o vídeo é público ou não listado e que abre sem login. **A duração e o conteúdo não foram conferidos**: a página não devolveu `lengthSeconds` para um cliente sem navegador.
 
 **Saída de `sh scripts/check-rules.sh ../rodar-web`: 0 FALHA e 2 RISCOS.**
 
 - X1, X3 e X4: OK. O repo é público, não é fork, foi criado em 22/11 e tem LICENSE. O primeiro commit é de 22/11/2026 04:22.
-- S4/S5: o script marca OK em execução, dependências, demo HTTPS, vídeo, simulado e terceiros. **Para o vídeo, é falso positivo** (ver *Alertas*).
+- S4/S5: OK em execução, dependências, demo HTTPS, vídeo, simulado e terceiros. Agora o link do vídeo é real, não falso positivo.
 - X6: nenhum `.env` nem credencial. O RISCO vem de `docs/RODAR-telas/.../index.html:79` e `src/assets/locales/dispatch.ts:62,216,292,446`, que são placeholders E.164 (`+5511999999999`) em mensagens de validação, ou seja, fictícios.
-- X7/X8: a main está em dia com o remote. **RISCO de prazo:** faltam 4h15m.
+- X7/X8: a main está em dia com o remote. **RISCO de prazo:** faltam 3h57m.
 
 ## Alertas
 
-- **RISCO S5/X7: faltam 4h15m e o vídeo de 3 min continua sem link.** O comentário `<!-- Vídeo de apresentação (YouTube): incluir a linha aqui. -->` está agora em `README.md:47`. Os `tour.mp4` de 1 min não são o vídeo da submissão. Este é o README de entrada, então o link precisa estar aqui antes das 23h59.
-- **A voz continua sendo o primeiro clique recomendado, e o saldo não está confirmado.** *Comece por aqui*, e agora também o `/llms.txt`, mandam o jurado para "Começar com voz". O `STATUS.md` registra os dois provedores sem crédito, e não há registro de recarga. Se a voz falhar, o jurado vê `rodar.voz_indisponivel` logo na entrada: **H1 8→7**.
-- **A declaração do Keycloak ficou mais fraca.** "Só faltou ligar no backend" soa como quase pronto, e a versão anterior ("roda só localmente, não está ligado à demo") era mais honesta. Ainda diz "não testado em produção", então a regra de declarar continua atendida. Mas a linha segue na primeira tabela que o jurado lê, contra a recomendação do score anterior.
-- **STATUS desatualizado:** `repos/rodar-web/STATUS.md:3` está com o commit verificado `17c8489` e não registra `b41fd47` (versão em texto, `/llms.txt`, 186 testes). As linhas 84 e 151 ainda dizem que a demo publicada "roda no modo Demo" e não citam o seletor LIVE. Quem corrige é o time, com `/registrar rodar-web`.
+- **Precisa de humano (S5): falta confirmar que o vídeo tem no máximo 3 min e mostra o produto funcionando.** O link abre sem login, segundo o oEmbed, mas a duração não foi lida. Se passar de 3:00, isso pesa em S5 e em H4 do projeto. Abram em aba anônima e conferam a duração antes das 23h59.
+- **A voz continua sendo o primeiro clique recomendado, e o saldo não está confirmado.** `README.md:42` e o `/llms.txt` mandam o jurado para "Começar com voz". O `STATUS.md` registra os dois provedores sem crédito, e não há registro de recarga. O `/health` só prova configuração. Se a voz falhar, o jurado vê o aviso `rodar.voz_indisponivel` logo na entrada: **H1 8→7**.
+- **O vídeo só aparece em *Comece por aqui*.** A tabela *Para o júri* (`README.md:56`, *Ver sem instalar nada*) ainda aponta só para os tours de 1 min. Um jurado que pular direto para essa seção pode achar que o `tour.mp4` de 1 min é o vídeo da submissão. A descrição "Explicação do projeto RODAR" também não diz a duração nem que é o vídeo oficial.
+- **STATUS desatualizado:** `repos/rodar-web/STATUS.md:3` está com o commit verificado `09380ad` e a linha do `d8041b4` ainda diz "**Falta:** o link do vídeo no YouTube". O link entrou em `b06a1a6`. Quem corrige é o time, com `/registrar rodar-web`.
+- A linha do Keycloak (`README.md:44`) segue como "protótipo pendente ... ainda não testado em produção". A declaração é suficiente, então não é RISCO.
 
 ## Pontuação
 
 | # | Critério | Nota (0-10) | Justificativa |
 |---|---|---|---|
-| H1 | Execução técnica | 8 | Os 5 endereços públicos deram 200 e o deploy reflete a main. O comportamento das telas não mudou desde `5a27acd`: entrada sem login, R$ 525 no primeiro segundo, OCOREN com erros tratados e aviso quando falta voz. A versão em texto garante que quem abrir o HTML sem JS veja conteúdo. Não sobe para 9: o vídeo de 3 min não existe, não há tour completo com ligação real registrado na URL pública e o saldo de voz não está confirmado. |
-| H2 | Implementação técnica | 8 | O plugin de build é pequeno e falha alto: quebra o build se o `#root` sumir. Reaproveita os locales da página, então não duplica texto, e está coberto por teste. A CI roda lint, typecheck, 186 testes, build e e2e com Playwright. LiveKit, SSE, Google Routes e EDI continuam bem usados. Não chega a 9: `MobileWebDemoPage.tsx` tem cerca de 1.200 linhas, o OCOREN não tem teste contra o backend real, há chunk acima de 500 kB e `HomeField` não tem teste de componente. |
-| H3 | Impacto | avaliado no projeto | Sem nota aqui. "Ainda sem piloto" nos relatos de campo é honesto e protege a credibilidade. |
-| H4 | Comunicação | avaliado no projeto | Sem nota aqui. O que conta é o vídeo, que ainda falta. |
-| | **Total do repo** | **16/20** | Igual ao anterior. O commit de código é bom, mas é periférico para o júri humano. |
+| H1 | Execução técnica | 8 | Os 5 endereços públicos deram 200 e o deploy reflete a main. As telas não mudaram desde `5a27acd`: entrada sem login, R$ 525 no primeiro segundo, OCOREN com erros tratados e aviso quando falta voz. Agora há link de vídeo para quem não abrir a demo. Não sobe para 9 porque não vi o vídeo nem a duração, porque não há registro de tour completo com ligação real na URL pública e porque o saldo de voz, que é o primeiro clique recomendado, não está confirmado. |
+| H2 | Implementação técnica | 8 | `f469a41` é uma mudança pequena, testada e que segue o padrão: os textos saem dos mesmos locales, e o plugin de build falha alto. A CI roda lint, typecheck, 186 testes, build e e2e com Playwright. LiveKit, SSE, Google Routes e EDI continuam bem usados. Não chega a 9: `MobileWebDemoPage.tsx` tem cerca de 1.200 linhas, o OCOREN não tem teste contra o backend real, há chunk acima de 500 kB e `HomeField` não tem teste de componente. |
+| H3 | Impacto | avaliado no projeto | Sem nota aqui. |
+| H4 | Comunicação | avaliado no projeto | Sem nota aqui. O vídeo existe, mas o conteúdo e a duração precisam de humano. |
+| | **Total do repo** | **16/20** | Igual ao anterior. Para o repo, o vídeo fecha um entregável, mas não muda o que o código faz. Para o projeto (S5/X7 e H4), muda muito. |
 
 ## Eliminatórios
 
 | # | Regra | Status | Nota |
 |---|---|---|---|
 | X1 | Repo público, criado depois de 04/11 21h | OK | Criado em 22/11/2026, primeiro commit às 04:22 |
-| X2 | Nenhum código privado anterior ao evento | OK (com ressalva) | `README.md:408` diz que o projeto começou como AvisAI em 21–22/11/2026, depois da abertura |
+| X2 | Nenhum código privado anterior ao evento | OK (com ressalva) | O README diz que o projeto começou como AvisAI em 21–22/11/2026, depois da abertura |
 | X3 | Licença | OK | MIT |
 | X4 | Público até 15/12 | OK | Público e não é fork |
 | X6 | Sem dado pessoal real | OK (com ressalva) | Os achados são placeholders E.164. O mascaramento do número do visitante é do backend e não foi verificado aqui |
 | — | Segredo no git | OK | Só o `.env.example` |
-| — | Mocks declarados no README | OK | *O que é simulado*, login simulado e Keycloak como protótipo (ver alerta sobre o texto) |
+| — | Mocks declarados no README | OK | *O que é simulado*, login simulado e Keycloak como protótipo |
 | — | Terceiros declarados | OK | Google Maps, Routes API, OSRM/OSM, LiveKit e SIP/Twilio |
 | S4 | Link de demo HTTPS no README | OK | Os 5 links da Vercel deram 200, e o backend `/health` está ok |
-| S5 | Link do vídeo de até 3 min no README | **RISCO** | Ausente. `README.md:47` é um comentário HTML |
+| S5 | Link do vídeo de até 3 min no README | OK no link; duração **precisa de humano** | `README.md:47` aponta `youtu.be/1K5iVs-vpV0`, que abre sem login (oEmbed 200). A duração e o conteúdo não foram conferidos |
 
 ## Maior retorno
 
-1. **Gravar o vídeo de até 3 min sobre a produção atual, publicar no YouTube sem login e trocar o comentário de `README.md:47` pelo link.** Esse deve ser o último push deste repo, antes das 23h59. Abram com a frase de apresentação (caminhão parado de graça), entrem por `/dashboard/mobile-demo`, mostrem o aviso ao recebedor e terminem nos R$ 525 e no OCOREN. Se a voz estiver sem crédito, gravem em **Só texto** e encaixem a gravação de voz que já existe. Isso fecha S5/X7. **H1 8→9 = +1**, além de ser o maior peso do H4 do projeto.
-2. **Confirmar agora o saldo de voz e telefonia e fazer um tour completo com "Começar com voz" na URL pública.** Se não der para garantir o crédito até o fim da avaliação, na mesma edição do item 1, troquem em *Comece por aqui* (e em `staticContent`/locale do `/llms.txt`) a recomendação para começar por **Só texto**, que funciona sem crédito. Isso **evita H1 8→7 (−1)**.
-3. **Na mesma edição, voltar o texto do Keycloak para "roda só localmente, não ligado à demo" e tirar a linha da primeira tabela.** Ela pode ficar em *Repositórios* e no rodapé. Não muda pontos do repo, mas **evita −1 de percepção de incompleto em H1/H4 do projeto** e mantém a declaração inequívoca.
+1. **Conferir agora, em aba anônima, que o vídeo tem no máximo 3:00, mostra o produto funcionando e é o mesmo link do painel do Hack Brasil.** Se passar de 3 min, cortem e republiquem antes das 23h59, e então troquem o link. Isso **evita perder S5/X7** e protege o H4 do projeto. Para este repo, **H1 8→9 = +1** fica possível só se o vídeo mostrar o tour completo funcionando.
+2. **Confirmar o saldo de voz e telefonia com um tour completo em "Começar com voz" na URL pública.** Se não der para garantir crédito durante toda a avaliação, troquem a recomendação de `README.md:42` (e do locale do `/llms.txt`) para começar por **Só texto**, que funciona sem crédito. Isso **evita H1 8→7 (−1)**.
+3. **No mesmo push final, se houver, levar o link do YouTube para a linha *Ver sem instalar nada* (`README.md:56`) e descrever "vídeo da submissão, X min".** Assim nenhum jurado confunde o vídeo com o `tour.mp4` de 1 min. Não muda pontos do repo, mas **evita −1 de percepção em H4 do projeto**. Façam um único push, só de README, e só se o item 1 não exigir mudança.
 
 ## Observações
 
-- A versão em texto é tecnicamente limpa e útil para acessibilidade e SEO. Mas `staticContent`, `vite.config.ts` e o `/llms.txt` dizem que ela é "para robôs avaliadores". Um jurado humano que ler isso pode achar que o time otimizou para o avaliador automático, não para o usuário. O conteúdo é o mesmo da página, então não é cloaking. Se houver tempo no último push, troquem a frase por "para leitores sem JavaScript e buscadores". Nada disso afeta a nota.
-- Não criem mais nenhum commit deste tipo (documentação ou SEO) antes do vídeo. Cada push agora é um risco a mais de quebrar o deploy a poucas horas do prazo.
-- Entre 01/12 e 12/12, nenhum commit neste repo (X8). Mantenham a Vercel e o backend no ar e acompanhem o saldo dos provedores de voz, porque é o único ponto que pode quebrar sem commit.
+- O título público do vídeo é "hackbrasil 2026 v3 legendado". Funciona, mas um título como "RODAR: caminhão parado na doca, avisado antes" vende melhor para quem vê só a miniatura. Dá para mudar no YouTube sem commit, e o link continua o mesmo.
+- Não façam mais nenhum commit de documentação ou SEO além do item 3. Cada push a menos de 4h do prazo é mais um risco de quebrar o deploy.
+- Entre 01/12 e 12/12, nenhum commit neste repo (X8). Mantenham a Vercel, o backend e o vídeo no ar, e acompanhem o saldo dos provedores de voz, porque é o único ponto que pode quebrar sem commit.
