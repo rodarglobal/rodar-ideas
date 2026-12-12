@@ -1,6 +1,7 @@
 # Hack Brasil 2026: regras e pontuação
 
 > Fonte: [regulamento](https://hackbrasil.com/regulamento) (última atualização **18/11/2026**), [site](https://hackbrasil.com) e [mentores](https://hackbrasil.com/mentores), lidos em 25/11/2026. Se houver conflito com o FAQ ou outra comunicação, vale o regulamento (item 1.6).
+> **Final (12/12):** a seção [Final presencial](#final-presencial-1212) vem dos slides do briefing de 12/12 na FMUSP, do painel (`/painel/final`) e da [avaliação real da tentativa 1](docs/final/tentativa-1.md). No dia da final, ela prevalece sobre o que este arquivo diz da fase online.
 > Este arquivo é a referência que o agente `judge` usa para pontuar e checar conformidade. Se o regulamento mudar, atualize aqui e a data acima. Dúvidas sobre regras: oi@hackbrasil.com.
 
 ## Nossa inscrição
@@ -21,7 +22,7 @@
 | 01/12 → 12/12 | **Repositórios congelados.** Nenhum commit (item 8.4). Pode-se preparar slides e ensaio e manter a demo no ar, sem mudar o código |
 | 02/12 | Anúncio dos finalistas |
 | **04/12 23h59** | Finalista confirma presença |
-| **12/12** | Final presencial em São Paulo: o time termina o projeto no local e apresenta. Vencedores anunciados no mesmo dia |
+| **12/12** | Final presencial em São Paulo (FMUSP). Competição das 10h às 14h no **mesmo projeto**, envio até 14h30, Top 10 no palco às 15h, premiação às 17h30. Detalhes em [Final presencial](#final-presencial-1212) |
 | até 15/12 | Repositórios precisam continuar públicos (item 6.7) |
 
 ## Pontuação
@@ -41,6 +42,37 @@ Quatro critérios **com o mesmo peso**, nota de **0 a 10** cada. Nota do jurado 
 - **Desempate:** H1 execução → H3 impacto → maioria do júri (item 9.5).
 
 Leitura prática: H1 é o primeiro desempate, e o júri **não é obrigado a instalar nem executar** nada (item 7.4). Quem não vê a demo no ar ou o produto funcionando no vídeo não dá nota alta em H1. H3 é o segundo desempate e é medido **contra a trilha**: impacto em logística, não em saúde ou segurança do motorista.
+
+## Final presencial (12/12)
+
+**Como funciona o dia:**
+- Todas as equipes recebem o mesmo desafio: **continuar o mesmo projeto**. O código pode ser editado a partir das **10h de 12/12**.
+- A competição vai das 10h às 14h. A meta de envio é **14h00** e o prazo final é **14h30**. Às 14h40 sai o **Top 10** (de 66 equipes).
+- O envio é feito no painel (`hackbrasil.com/painel/final`), com **3 links juntos**:
+  - o **link ao vivo** (HTTPS);
+  - o **repositório público** no GitHub;
+  - os **slides do pitch**: Google Slides, Docs ou Drive com acesso para qualquer pessoa com o link, ou o link direto de um PDF de até 25 MB.
+- **3 créditos** por time. Cada envio registrado usa 1. Verificar links e repetir uma avaliação que falhou é grátis.
+- **A última avaliação é a que conta, mesmo se for pior.** A primeira pode levar mais de 10 minutos.
+- **Empate no Top 10:** vence quem enviou primeiro.
+- **Fraude ou prompt injection desclassifica.** Não há texto escondido nem instrução para robô.
+
+### Jurados virtuais (decidem o Top 10)
+
+Os três jurados têm o mesmo peso. A **nota geral é a média simples das três** (conferido na tentativa 1: (7,30 + 9,00 + 4,14) / 3 = 6,81).
+
+| # | Jurado | Recebe | O que avalia (briefing) | O que pesou de fato (tentativa 1) |
+|---|---|---|---|---|
+| **V1** | Firecrawl | link ao vivo | conteúdo, legibilidade por IA, SEO, GEO, tempo de resposta do servidor, peso da página, desempenho no celular | <ul><li>proposta de valor clara;</li><li>fatos com fonte citável;</li><li>`llms.txt` e fallback em texto;</li><li>title, description, canonical, Open Graph e JSON-LD;</li><li>marcos semânticos (`main`, `header`, `nav`, `footer`) e um H1 visível;</li><li>`robots.txt` legível;</li><li>prova social;</li><li>contato comercial;</li><li>domínio próprio</li></ul> |
+| **V2** | Cognition Devin | repositório | completude (código, instruções, dependências), vulnerabilidades comuns (segredos expostos, acesso sem proteção), falhas de arquitetura, **aderência ao link ao vivo**: perde ponto o que está no link e não está no código | <ul><li>arquitetura modular;</li><li>testes;</li><li>documentação;</li><li>infraestrutura como código;</li><li>arquivos locais versionados (`.idea`);</li><li>complexidade do monorepo</li></ul> |
+| **V3** | Google Gemini + NVIDIA Nemotron (média dos dois) | slides | clareza, comunicação simples, proposta de valor (para quem e qual benefício), prova social (evidência de uso real) | <ul><li>leram como **investidor early-stage**;</li><li>problema, solução, mercado (TAM/SAM/SOM) e "por que agora";</li><li>go-to-market, concorrência e defensibilidade;</li><li>equipe, tração/validação e unit economics;</li><li>contradições internas;</li><li>"dados fictícios" pesam contra</li></ul> |
+
+### Palco e pódio (júri humano)
+
+- O Top 10 sobe ao palco, com **5 minutos** por equipe. O 10º abre e o 1º fecha. Entre o anúncio (14h40) e o primeiro pitch (15h00) há só 20 minutos.
+- **Só o júri humano decide o pódio.** São quatro critérios, de 0 a 10 cada e com o mesmo peso: **Apresentação, Criatividade, Impacto e Viabilidade de negócio**. A nota dos robôs só leva ao Top 10.
+- O pódio é geral, entre todas as trilhas (item 10.1). Pode haver menções honrosas (item 9.7).
+- **Nosso time na final:** RODAR, com 4 credenciados e 3 pessoas presentes.
 
 ## Enquadramento na trilha (condição, não nota)
 

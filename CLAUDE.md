@@ -15,6 +15,7 @@
 - **Tools are free choice.** Agora is our choice for voice, not a requirement; it counts under H2 like any other tech. The Agora plugin (`agora@agora-skills`, Agora docs MCP) stays enabled: use it for anything touching Agora instead of guessing APIs.
 - **Declare** pre-existing/third-party components and anything simulated in each code repo's README. No real personal data in the demo (X6).
 - Before submitting, and when asked "are we within the rules?": `/judge projeto` (runs `scripts/check-rules.sh` on the three code repos + the `judge` agent).
+- **Final day (12/12):** the Top 10 is chosen by 3 virtual judges (live site, repo, slides; overall = simple average, last submission counts, 3 credits). Before spending a credit: `/judge final`; for the stage pitch: `/judge palco`. Record every real result in `docs/final/tentativa-<n>.md`.
 
 # How we work
 
@@ -46,6 +47,6 @@ The main Claude session in each teammate's terminal is the hub. Subagents (like 
 | `/adr` | A decision worth remembering, a pivot, or cutting scope |
 | `/phase` | The open phase's acceptance criteria look met: verify, tag, update roadmap |
 | `/idea` | Capture a project idea in `ideas/` and score it |
-| `/judge` | Score ideas, one code repo or the project against the rubric and check the rules (`/judge`, `/judge <slug>`, `/judge rodar-backend`, `/judge projeto`) |
+| `/judge` | Score ideas, one code repo or the project against the rubric and check the rules (`/judge`, `/judge <slug>`, `/judge rodar-backend`, `/judge projeto`, `/judge final`, `/judge palco`) |
 | `/registrar` | After any change in a code repo: update `repos/<repo>/STATUS.md` and `decisoes.md` |
 | `/progress` | "Where are we?": open phase, what's done since the last tag, time spent |
