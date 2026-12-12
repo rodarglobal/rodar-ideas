@@ -2,7 +2,9 @@
 
 _Gerado pelo `/judge projeto` (CI). Não editar à mão. Para corrigir, atualize o `repos/<repo>/STATUS.md` e deixe o judge refazer este arquivo._
 
-**Nota do projeto: 28 / 40** (final exige 20; a final zera a fase online) · último relatório: [`docs/report/judge-20261212-1126.md`](docs/report/judge-20261212-1126.md) · **hoje, 12/12, é a final presencial**. A submissão (monorepo [rodarglobal/rodar](https://github.com/rodarglobal/rodar) `de6a288`, 30/11 23h09) está fechada.
+**Final 12/12, jurados virtuais:** real **6,81 / 10** (68,1%; Site 7,30 · Repositório 9,00 · Slides 4,14, [tentativa 1](docs/final/tentativa-1.md)) · simulada **7,26 / 10** (72,6%; Site 8,40 · Repositório 9,25 · Slides 4,14) às 11h40, com o site em `b0fd5f4` · último relatório: [`docs/report/final-20261212-1140.md`](docs/report/final-20261212-1140.md). Reenviar **uma vez**, até as 14h00, com o **deck v2 em PDF** (simulada ~7,9). Créditos: suponho 2 de 3 (confirmem no painel). Desde as 10h o código pode mudar (HACKATHON.md › Final presencial).
+
+**Nota do projeto (fase online): 28 / 40** (a final zera a fase online) · último relatório de projeto: [`docs/report/judge-20261212-1126.md`](docs/report/judge-20261212-1126.md). A submissão online (monorepo [rodarglobal/rodar](https://github.com/rodarglobal/rodar) `de6a288`, 30/11 23h09) está fechada.
 
 **Alertas:**
 - **X9:** os quatro (Jeferson, Henry, Lucas e Eduardo) têm de estar presentes na final. Uma falta só vale com justificativa aceita.
