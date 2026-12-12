@@ -1,103 +1,101 @@
-# Judge: RODAR (projeto), 2026-11-30 23:12
+# Judge: RODAR (projeto, final presencial), 2026-12-12 11:26
 
-Gatilho: push na main de rodar-web 559ca8a por HenryFacens.
-Repositórios avaliados (clonados em ../): rodar-backend d931156, rodar-web 559ca8a, rodar-mobile cfc85a8, rodar-keycloak b9b5639.
+Gatilho: `/judge projeto` manual no dia da final, a pedido do time.
+Árvore avaliada: o **monorepo submetido** [rodarglobal/rodar](https://github.com/rodarglobal/rodar) em `de6a288` (30/11 23:09:27 −03), clonado em `/home/user/rodarglobal/rodar`, com 391 commits e as pastas `rodar-backend`, `rodar-web`, `rodar-mobile` e `rodar-keycloak` (`git subtree`, sem squash). Também foram avaliados o pitch da final (PDF de 9 slides, resumo do time) e o site no ar.
 
-**Nota estimada: 27 / 40** (final exige 20) · Trilha: enquadra · Eliminatórios: 0 FALHAS, 3 *precisa de humano* (X7/S5: vídeo novo no painel, duração e conteúdo; X2; X9) · Prazo: faltam cerca de 47 min para 30/11 23h59
+**Nota estimada: 28 / 40** (final exige 20; **a final zera a fase online**, item 9.3) · Trilha: enquadra · Eliminatórios: 0 FALHAS, 2 RISCOS (X1 por histórico importado no monorepo, X8 se houver commit hoje), 3 *precisa de humano* (X9: os quatro presentes; X2; X4 até 15/12)
 
-**Comparação com o relatório anterior** ([judge-20261130-2053](judge-20261130-2053.md), 27/40): **a nota não muda.** Às 23h09 entrou um commit por repo (`d931156`, `559ca8a`, `cfc85a8`, `b9b5639`), todos com a mesma mensagem e **uma linha** no README: o vídeo passa de `youtu.be/1K5iVs-vpV0` para `youtu.be/88lBMsY6Y_I`. Nenhum código mudou. O commit do backend traz `[skip ci]`, então não houve deploy. O `/health` continua em `0ad28e5`, com o mesmo código da HEAD.
+Hoje é a final. O prazo de submissão (30/11 23h59) passou e a submissão está fechada. A partir daqui, o que muda a nota é o **pitch e a demo ao vivo**, e nada disso exige commit.
+
+**Comparação com o relatório anterior** ([judge-20261130-2312](judge-20261130-2312.md), 27/40): **+1, e só em H4.** O código é o mesmo. Na fase online, o H4 era o vídeo, que eu não vi (5). Na final, o H4 é a apresentação, e o pitch que recebi tem gancho pessoal, números com fonte e um modelo de receita, o que leva a 6. Ainda não chega a 7: a demo está num print e o fechamento é uma URL, não um resultado.
 
 Ponto de partida, conferido:
-- `repos/rodar-web/score.md` (23h11, `559ca8a`, a HEAD): **16/20**. Aceito.
-- `repos/rodar-backend/score.md` (19h40, `cf667a3`): é anterior à HEAD. Conferi o diff `cf667a3..d931156`: só `README.md`, +3/−3. Mantenho **16/20**.
-- `repos/rodar-mobile/score.md` (19h53, `647743f`): é anterior à HEAD. Conferi o diff `647743f..cfc85a8`: só `README.md`, +1/−1, que é o link do vídeo. Mantenho **14/20**, e o RISCO S5 desse score já não vale.
-- `rodar-keycloak` (`f65ff6c..b9b5639`): só a linha do vídeo no README. Mantenho a estimativa de **10/20**.
+- `repos/rodar-web/score.md` (30/11 23h11, `559ca8a`): **16/20**. `559ca8a` está dentro do monorepo, e é o mesmo código. Aceito.
+- `repos/rodar-backend/score.md` (30/11 19h40, `cf667a3`): é anterior a `d931156`, o que entrou no monorepo. A diferença é só o README, conferida em 30/11. Mantenho **16/20**.
+- `repos/rodar-mobile/score.md` (30/11 19h53, `647743f`): é anterior a `cfc85a8`. A diferença é só o link do vídeo. Mantenho **14/20**.
+- `rodar-keycloak` (`b9b5639`): agora faz parte da submissão, porque está no monorepo. Mantenho a estimativa de **10/20**. O README raiz o chama de "protótipo pendente", e isso é honesto.
+- Os três score.md têm 12 dias. Não os refiz, porque nenhum código mudou: o último commit do monorepo é `de6a288`, de 30/11 23:09:27, tanto na data de autor quanto na de commit, e não há nada depois de 23h59.
 
-**Conferido às 23h13 (-03):**
-- `/health` do backend: `ok`, `banco_ok`, `livekit_configurada`, `twilio_configurado`, `sip_configurado`, `demo_ligacao`, `llm_upstream` e `auth_obrigatoria` todos `true`, com `sha: "0ad28e5"`.
-- Vercel: `/home`, `/dashboard/mobile-demo`, `/mobile-web` e `/llms.txt` responderam 200.
-- YouTube oEmbed: o vídeo novo `88lBMsY6Y_I` responde 200, ou seja, não é privado. O título é o mesmo do antigo ("hackbrasil 2026 v3 legendado"), mas está em outro canal. O antigo, `1K5iVs-vpV0`, **também continua público**. A duração não foi lida (bloqueio anti-robô ao IP da CI) e o conteúdo não foi visto.
-- Os quatro READMEs apontam para `88lBMsY6Y_I`. O `/llms.txt` não cita vídeo nenhum.
-- `rodar-web/README.md:42` continua dizendo que a fala do visitante "não é gravada nem transcrita". É a quinta rodada com esse aviso, e agora já não vale um push para corrigir.
+**Conferido às 11h28 (−03):**
+- Na Vercel, `/home`, `/dashboard`, `/dashboard/mobile-demo`, `/mobile-web` e `/llms.txt` responderam **200**.
+- Não verifiquei o backend (`d3fy4m7zwukr3x.cloudfront.net/health` e `/docs`): o host está bloqueado pela rede desta sessão. Também não verifiquei o YouTube nem a API do GitHub pelo mesmo motivo. O clone anônimo do monorepo funcionou, então ele é público.
+- O site aponta o código para `github.com/rodarglobal/rodar-web` (`staticContent.ts:14`, `/llms.txt`), o repositório separado, e não para o monorepo submetido. Ver *Alertas*.
+- A home não mostra nota, judge nem avaliação.
 
 ## Alertas
 
-- **Precisa de humano (X7/S5), e é o único item que pode zerar a nota nos próximos 47 min:** o campo de vídeo do painel do Hack Brasil tem de ter o **mesmo** link dos READMEs (`youtu.be/88lBMsY6Y_I`). Os dois uploads têm o mesmo título em canais diferentes, e é fácil colar o errado. Abram o link do painel em aba anônima e confiram: (1) **no máximo 3:00**; (2) mostra o produto funcionando, não só explicação; (3) abre sem login.
-- **Nenhum push a partir de agora.** Qualquer commit depois de 23h59 é X8 e desclassifica. Antes disso, um push só se justifica se o vídeo do painel for diferente do dos READMEs **e** não der para trocar o do painel. Trocar o do painel resolve sem commit.
-- **Precisa de humano (H1): a voz é o primeiro clique recomendado e nunca foi provada no `sha` publicado.** O crédito dos provedores estava esgotado em 30/11 de manhã, e não há registro de recarga. Se o jurado receber `voz_indisponivel`, H1 cai de 6 para 5. Corrige-se no provedor, sem commit.
-- **Frase errada no web (`README.md:42`):** "nem transcrita", mas o backend transcreve a fala ao vivo (canal `fala_demo`). Não deu tempo de corrigir. Na final, digam isso antes que um jurado de dados pergunte.
-- **rodar-keycloak:** RISCO por não ter dependências nem separação de terceiros no README, e não está ligado à demo. **Não o ponham no S3.**
-- **X2** continua *precisa de humano* (origem no AvisAI, de 21 e 22/11).
-- **STATUS desatualizado** (o time corrige com `/registrar` em `rodar-ideas`, o que pode ser feito depois do prazo): o do web está em `09380ad` e diz "vídeo ainda não gravado/linkado"; o do backend, em `8988bcc`; o do mobile, em `7cc5f45`.
+- **Precisa de humano, X9:** os **quatro** (Jeferson, Henry, Lucas e Eduardo) têm de estar presentes na final. Uma falta só é aceita com justificativa (item 8.5). É o único item que hoje ainda pode desclassificar sem depender de código.
+- **RISCO, X8:** o regulamento congela os repositórios de 01/12 a 12/12, e a final é hoje. A frase "o time termina o projeto no local" do cronograma **não** é autorização explícita para commitar. Até a organização dizer o contrário, por escrito ou em voz alta no local, **nenhum commit nem push** em `rodarglobal/rodar` ou nos repositórios separados. Isso vale também para push de CI e para o `judge.yml`.
+- **RISCO, X1 (histórico importado):** a regra 6.1 diz "repositório anterior, fork ou **histórico importado** desclassifica". O monorepo foi criado em 30/11 e importou, com `git subtree`, o histórico dos quatro repositórios. O espírito da regra está atendido: todo o histórico é de 22/11 em diante, e a orientação veio da própria organização (Matheus Pagani, Discord, 30/11, registrado em `repos/rodar-web/decisoes.md`). Mesmo assim, **levem o print da mensagem do Discord** no celular. Se um jurado perguntar, a resposta deve levar 10 segundos.
+- **Precisa de humano, X4:** o monorepo **e** os quatro repositórios separados têm de continuar públicos até 15/12. O site aponta para o `rodar-web` separado, e o monorepo aponta para os separados como "Original". Não arquivem, não apaguem e não tornem privado nenhum deles.
+- **Pitch: "326 testes" não bate com o código.** O README raiz do monorepo declara **841** (515 no backend, 186 no web e 140 no mobile). A contagem estática confere com isso: 412 `def test_` no backend, mais 11 arquivos com `parametrize`; 173 `test(` no web, mais 5 e2e no Playwright; 131 `it/test` no mobile, mais `.each`. O número 326 é igual a 186 + 140 e **deixa o backend de fora**. Um jurado de dados que abrir o README vai ver dois números diferentes. Troquem o número no slide (slide não é commit).
+- **Precisa de humano, H1:** a voz e o backend na AWS não foram provados desde 30/11, e o crédito do LiveKit e da OpenAI já tinha acabado naquela manhã. Ninguém registrou uma sessão de voz real na versão publicada. Doze dias depois, o crédito, a conta da AWS ou o teto de 20 ligações por dia podem ter mudado. Testem antes de subir ao palco.
+- **Ainda vale:** `rodar-web/README.md:42` diz que a fala "não é gravada nem transcrita", mas o backend transcreve no canal `fala_demo`. Se um jurado de dados perguntar sobre privacidade, digam isso antes que ele leia.
+- **Pitch, slide 3 (foto da família):** não é X6. A regra fala de **dados pessoais reais de terceiros na demo**, e a foto não está na demo nem no código. É do próprio apresentador, com os pais nomeados. Só confirmem que os pais autorizaram o uso do nome e da imagem num evento público e filmado.
 
-## Nota por repositório
+## Nota por repositório (todas as pastas estão dentro do monorepo `de6a288`)
 
 | Repo | Commit | H1 | H2 | Total /20 | Fonte |
 |---|---|---|---|---|---|
-| rodar-backend | d931156 (no ar: `0ad28e5`, mesmo código) | 7 | 9 | **16** | `repos/rodar-backend/score.md` (`cf667a3`). Até a HEAD só mudou o README: aceito |
-| rodar-web | 559ca8a | 8 | 8 | **16** | `repos/rodar-web/score.md` (23h11, a HEAD) |
-| rodar-mobile | cfc85a8 | 7 | 7 | **14** | `repos/rodar-mobile/score.md` (`647743f`). Até a HEAD só mudou o link do vídeo: aceito, e o RISCO S5 fecha |
-| rodar-keycloak | b9b5639 | 4 | 6 | **10** | Estimativa do judge projeto. Não está ligado à demo |
+| rodar-backend | d931156 | 7 | 9 | **16** | `repos/rodar-backend/score.md` (`cf667a3`; até `d931156` só mudou o README) |
+| rodar-web | 559ca8a | 8 | 8 | **16** | `repos/rodar-web/score.md` (`559ca8a`) |
+| rodar-mobile | cfc85a8 | 7 | 7 | **14** | `repos/rodar-mobile/score.md` (`647743f`; até `cfc85a8` só mudou o link do vídeo) |
+| rodar-keycloak | b9b5639 | 4 | 6 | **10** | Estimativa do judge projeto. O README raiz o declara protótipo, fora da demo |
 
 ## Pontuação
 
 | # | Critério | Nota (0-10) | Justificativa |
 |---|---|---|---|
-| H1 | Execução técnica | 6 | Mantém. A web e a API estão no ar (`/health` ok em `0ad28e5`, quatro rotas da Vercel com 200). A demo abre sem login, mostra os R$ 525 de estadia, avisa quando falta voz e trata os erros do OCOREN. Esse caminho em texto, ponta a ponta, sustenta o 6. A voz é o diferencial e o primeiro clique recomendado, mas não tem nenhuma sessão real registrada na versão publicada. Se o vídeo mostrar tour e ligação reais e a voz responder na URL pública, vai a 7 |
-| H2 | Implementação técnica | 8 | Mantém. O backend é em camadas, com 515 testes, tetos no Postgres, migrações Alembic e infra OpenTofu. A web tem 186 testes e CI com lint, typecheck, build e e2e Playwright. O mobile tem 140 testes e e2e em aparelho. LiveKit, SIP, SSE, Google Routes e EDI OCOREN são integrações não triviais. Contra: estado da demo em memória por processo, `MobileWebDemoPage.tsx` com cerca de 1.200 linhas e nenhum teste de contrato do OCOREN |
-| H3 | Impacto | 8 | Mantém. Os números têm fonte: IER 2025/SETCESP (5h09 e 11h40), CNTA (91% sem estadia) e Lei 11.442/ANTT. A conta chega em R$: R$ 525 por entrega, cerca de R$ 113 mil por mês numa frota de 50. Os relatos de Sorocaba e Itu estão declarados como "sem piloto". Não chega a 9 sem medição com usuário real ou piloto |
-| H4 | Comunicação | 5 | *Precisa de humano.* Há um vídeo novo, legendado, público ou não listado, nos quatro READMEs. Não vi o conteúdo nem a duração. Os READMEs o chamam de "explicação do projeto", o que sugere apresentação e não demo. Se tiver no máximo 3:00, abrir com o caminhão parado na doca e mostrar painel, voz e R$ 525, a nota provável é 6-7. Se estourar 3:00 ou não mostrar o produto, 3-4 |
-| | **Total** | **27/40** | Passa dos 20 por 7 pontos, **desde que o painel tenha o vídeo certo, com no máximo 3 min** (X7). Com vídeo bom e voz provada, o provável é 29-30/40 |
+| H1 | Execução técnica | 6 | Mantém, e *precisa de humano*. O caminho em texto, ponta a ponta, está no ar: home, painel DEMO com R$ 525 desde o primeiro segundo, tour do app e OCOREN, com as cinco rotas da Vercel em 200 às 11h28. Na final, o júri vê a demo **ao vivo, nas mãos do time**: se "Começar com voz" e a ligação para o celular de um jurado funcionarem no palco, vai a **7**. Se o backend ou a voz caírem e só sobrar o modo DEMO, cai para **5**. O backend não foi verificado hoje (host bloqueado nesta sessão) |
+| H2 | Implementação técnica | 8 | Mantém. É o mesmo código. Backend em camadas, com cerca de 515 testes, tetos no Postgres, Alembic e OpenTofu (ECS, RDS, CloudFront). Web com cerca de 186 testes e e2e no Playwright. Mobile com cerca de 140 testes, outbox offline e e2e em aparelho. LiveKit Agents, SIP, SSE e EDI OCOREN são integrações não triviais. Contra: a CI não roda no monorepo, porque os workflows estão dentro das pastas e só rodam nos repositórios originais; o estado da demo fica em memória; `MobileWebDemoPage.tsx` tem cerca de 1.200 linhas; o Keycloak não está ligado ao backend. Um jurado que só abrir o monorepo não vê nenhum check verde |
+| H3 | Impacto | 8 | Mantém. O problema e o público estão dentro da trilha: caminhão parado na doca, aviso ao recebedor, estadia (Lei 11.442) e OCOREN para o TMS. Os números têm fonte: IER 2025 IPTC/SETCESP (média de 5h09 e 11h40 nos CDs) e CNTA 2025 (91%). A conta fecha em R$: R$ 525 por entrega e cerca de R$ 113 mil por mês numa frota de 50. Os relatos de campo estão declarados como "relatos, não medições, sem piloto". Não sobe para 9 sem efeito medido. **Risco de cair para 7 no pitch:** no slide 4, os 91% aparecem sem o recorte ("autônomos que esperam mais de 5 h"; amostra não probabilística). O slide 8 compara R$ 100 por caminhão por mês com R$ 146 por hora parada, unidades diferentes e uma base da NTC de 2016. Nenhum slide diz **quem fica com os R$ 525**. Com um júri de economia e dados, essas três perguntas são previsíveis |
+| H4 | Comunicação (apresentação na final) | 6 | *Precisa de humano.* A nota vem dos slides, e o ensaio não foi visto. A favor: o problema está em uma frase no slide 1, há um gancho pessoal memorável (o pai e a mãe), os números têm fonte e o fluxo cabe em 3 passos ("motorista fala → doca sabe antes → central só decide"). Contra, por isso não chega a 7: (1) a demo é um **print** no slide 7, e a rubrica pede "produto ao vivo"; (2) o fechamento é uma **URL**, não um resultado; (3) o slide 2 traz **14h** parado, número que não está nas fontes (11h40 é o dos CDs), sem dizer que é a história do pai; (4) tem jargão para quem nunca viu uma doca: "R$ 2,50/t·h", "franquia", "CCO", "NTC", "Lei 11.442" sem tradução; (5) os 326 testes contradizem os 841 do README. Com a demo de voz ao vivo e um slide final de resultado, vai a **7**. Com uma ligação ao vivo para o celular de um jurado e uma história amarrada do pai ao R$ 525, **8** |
+| | **Total** | **28/40** | Passa dos 20 com folga, e esses 20 não valem mais nada: a final zera a nota da fase online. Fica entre **26** (voz e backend caem, pitch com print) e **30-31** (voz ao vivo, pitch corrigido). No desempate, H1 vem primeiro, então **a demo de voz funcionar no palco é o ponto que mais pesa hoje** |
 
 ## Eliminatórios
 
 | # | Regra | Status | Nota |
 |---|---|---|---|
-| X1 | Repos públicos, criados depois de 04/11 21h, sem fork | OK | Primeiros commits em 22/11 (backend, web e mobile) e 26/11 (keycloak) |
-| X2 | Sem código privado anterior | **precisa de humano** | As datas batem. Os READMEs citam o AvisAI de 21–22/11, e `hfoletto/edi-proceda` está declarado como referência |
-| X3 | Licença | OK | MIT nos quatro |
-| X4 | Públicos até 15/12 | OK | Públicos e sem fork. Precisam continuar assim até 15/12 |
+| X1 | Repo público, criado depois de 04/11 21h, sem fork nem histórico importado | **RISCO** | O primeiro commit é de 22/11 01:22 −03, e os 391 commits vão de 22/11 a 30/11 23:09. O monorepo é de 30/11 e **importou** o histórico por `git subtree`, por orientação da organização (Discord, 30/11). Tenham o print à mão |
+| X2 | Sem código privado anterior | precisa de humano | As datas batem. O README raiz declara o AvisAI de 21–22/11, depois da abertura, e `hfoletto/edi-proceda` aparece como referência no backend |
+| X3 | Licença | OK | MIT na raiz e nas quatro pastas |
+| X4 | Públicos até 15/12 | precisa de humano | O clone anônimo funcionou, então é público. A API do GitHub não estava acessível. Mantenham o monorepo **e** os separados públicos até 15/12 |
 | X5 | Temas proibidos | OK | Nenhum |
-| X6 | Sem dado pessoal real | OK com ressalva | Os literais são fictícios: `+5519900000002` (`.env.example:43`, `settings.py:46`), `+5511900000001` com `carlos@rotasul.test` (`seed.py:36`), `+5511999999999` (`dispatch.ts`, `docs/RODAR-telas`), o exemplo em `demo.py:144` e um falso positivo no `rodar-logo.svg`. Ressalvas: o visitante pode digitar o número de um terceiro (há teto e aviso), e a frase "nem transcrita" está errada. Confiram que o vídeo novo não mostra telefone nem nome real |
-| X7 | Submissão completa até 30/11 23h59 | **precisa de humano** | O link novo está nos quatro READMEs e não é privado. Faltam: o mesmo link no painel, a duração e o conteúdo conferidos, e S1-S6 preenchidos |
-| X8 | Nenhum commit de 01/12 a 12/12 | OK até agora | Último commit nos quatro: 30/11 23h09. Main em dia com o remote |
-| X9 | Time de 1 a 4, todos na final | precisa de humano | Jeferson, Henry, Lucas e Eduardo: conferir no painel |
-| X10 | Enquadramento | OK | Caminhão parado na doca, estadia, OCOREN para o TMS e o fluxo motorista–recebedor–CCO. Saúde e segurança ficam fora do centro |
+| X6 | Sem dado pessoal real de terceiros na demo | OK com ressalva | As amostras do `check-rules` são fictícias: `+5519900000002` (`.env.example:43`, `settings.py:46`), `+5511900000001` com `carlos@rotasul.test` (`seed.py:36,105`), a mensagem de exemplo em `demo.py:144`, `+5511999999999` (`dispatch.ts`, `docs/RODAR-telas`) e um falso positivo em `rodar-logo.svg`. Ressalvas: na ligação ao vivo, usem o celular de quem **aceitou** atender (alguém do time ou um jurado que concordou), nunca o de um terceiro; a foto da família no pitch está fora da demo (ver *Alertas*) |
+| X7 | Submissão completa até 30/11 23h59 | OK (presumido) | O time foi para a final, o que indica que a submissão foi aceita |
+| X8 | Nenhum commit de 01/12 a 12/12 | OK até agora / **RISCO hoje** | Nenhum commit depois de 30/11 23:09:27 (`git log`, datas de autor e de commit). Qualquer commit hoje, sem autorização explícita da organização, é risco |
+| X9 | Time de 1 a 4, **todos presentes na final** | **precisa de humano** | Os quatro precisam estar no local |
+| X10 | Enquadramento | OK | Doca, estadia, aviso ao recebedor, OCOREN e central. O pitch abre com o pai caminhoneiro, mas a dor é logística (horas paradas e R$), não saúde. Mantenham assim: não puxem a história para cansaço ou segurança |
 
-Resumo do `sh scripts/check-rules.sh`: **0 FALHAS e 6 RISCOS** (iguais aos de 20h53).
-- rodar-backend: tudo OK. RISCO X6 de telefones (`.env.example:43`, `settings.py:46`, `seed.py:36,105`, `demo.py:144`), já conferidos: são fictícios.
-- rodar-web: tudo OK. RISCO X6 por `+5511999999999` em mensagens de validação e no blob de `docs/RODAR-telas`. São placeholders.
-- rodar-mobile: tudo OK, sem riscos.
-- rodar-keycloak: X1, licença, demo, vídeo e simulado OK. RISCOS por não ter seção de dependências nem separação de terceiros, mais o falso positivo X6 no SVG.
-- Todos: nenhum `.env` nem credencial versionados, main em dia, públicos e sem fork.
-- Prazo: RISCO, faltam 0h47m.
-- Checagem humana pendente: X2, X9, X10, S1, S3, S4, S5 e S6.
+Resumo do `sh scripts/check-rules.sh` no monorepo (raiz e as quatro pastas): **0 FALHAS e 12 RISCOS.**
+- X4, cinco vezes, uma por pasta: a API do GitHub não estava acessível, mas o clone anônimo funcionou.
+- README: a raiz não tem seção de dependências, embora informe as versões de Node no "Rodar localmente". O keycloak não tem seção de dependências nem separação do que é de terceiros.
+- X6: possíveis telefones na raiz, no backend, no web e no keycloak. Todos conferidos e fictícios, ou falso positivo.
+- OK: X1 (primeiro commit em 22/11), licença, nenhum `.env` nem credencial versionados, main em dia com o remote, links de demo e vídeo e declaração do simulado em todos.
 
 ## Submissão
 
 | # | Item | Status |
 |---|---|---|
-| S1 | Nome, frase e descrição no painel | *precisa de humano*. Sugestão: "Seu caminhão ficou 11h40 na doca. O RODAR avisa quem recebe, conta a estadia e transforma a espera em R$." |
-| S2 | Trilha Logística & automação | *precisa de humano* |
-| S3 | Link de cada repositório | *precisa de humano*. Submetam web (principal), backend e mobile, sem o keycloak |
-| S4 | Demo HTTPS no ar | **OK** em HTTP: quatro rotas da Vercel com 200 e API ok em `0ad28e5` às 23h13. Tela e voz *precisam de humano*. Link principal: `rodar-web-beta.vercel.app/home` |
-| S5 | Vídeo de até 3 min, sem login | **precisa de humano**. `youtu.be/88lBMsY6Y_I` está nos quatro READMEs e não é privado. Faltam a duração, o conteúdo e o **mesmo** link no painel |
-| S6 | Aceite do regulamento | *precisa de humano* |
+| S1 | Nome, frase e descrição | OK (presumido, finalista) |
+| S2 | Trilha | OK (presumido) |
+| S3 | Repositório | OK: monorepo `rodarglobal/rodar`, por orientação da organização |
+| S4 | Demo HTTPS no ar | **OK** na Vercel às 11h28 (cinco rotas em 200). Backend e voz *precisam de humano* hoje |
+| S5 | Vídeo de até 3 min | Encerrado: na final, o H4 é a apresentação |
+| S6 | Aceite do regulamento | OK (presumido) |
 
-## Maior retorno
+## Maior retorno (hoje, sem commit)
 
-Faltam cerca de 47 min. Só vale o que evita desclassificação e o que protege H1.
-
-1. **Agora: fechar o painel com o vídeo certo.** Colem `youtu.be/88lBMsY6Y_I` no campo do vídeo, abram esse link em aba anônima e confiram que dura no máximo 3:00 e mostra o produto. Preencham S1, S2, S3 (web, backend e mobile), S4 (`/home`) e S6 e **enviem antes das 23h50**, com folga. Se o vídeo estourar 3:00, não há tempo para recortar com segurança: ponham no painel o que estiver dentro do limite, seja o antigo ou o novo, mesmo que o README aponte outro. **X7 vai de *precisa de humano* a OK, o que evita a nota zero (−27 evitado).**
-2. **Sem commit, provar a voz na URL pública.** Abram `/dashboard/mobile-demo` em aba anônima, cliquem em **Começar com voz** e façam uma ligação para o celular de alguém do time. Se der `voz_indisponivel`, recarreguem o crédito do LiveKit Inference ou da OpenAI, porque isso não é commit e vale durante toda a avaliação. **Evita H1 6→5 (−1). Se funcionar e o vídeo mostrar, H1 6→7 = +1.**
-3. **Depois das 23h59: nenhum commit até 12/12 (X8).** Troquem o título do vídeo no YouTube para um que fale da doca (por exemplo, "RODAR: o caminhão parado na doca vira R$") e tirem o antigo de circulação, deixando-o privado **só se** o painel não apontar para ele. Mantenham Vercel, AWS e crédito de voz no ar. **Protege H4 5→6 em percepção (+1 provável) e o H1 durante a avaliação.**
+1. **Provar a voz e o backend antes do palco e transformar o slide 7 em demo ao vivo.** Na rede do evento, com um roteador 4G de reserva, abram `/dashboard/mobile-demo` em aba anônima e cliquem em **Começar com voz**. Façam uma ligação real para um celular que aceitou atender e confiram `/health` (banco, LiveKit e SIP `true`). Se aparecer `voz_indisponivel`, recarreguem o crédito do LiveKit Inference ou da OpenAI. Se o teto do dia acabou, ajustem a variável na AWS. Nada disso é commit. Gravem uma tela de reserva dessa sessão real, para o caso de o Wi-Fi cair. No pitch, troquem o print por 60 a 90 s ao vivo: o motorista fala, o celular **na mão de um jurado** toca, o AvisAI pede doca e horário, e o painel mostra a espera virando R$ 525. **H1 6→7 = +1 (evita 6→5) e H4 6→7 = +1, ou seja, +2.**
+2. **Corrigir os números do pitch para um júri de dados e economia (slides, sem commit).** (a) "326 testes" vira "841 testes automatizados", como no README, ou some, porque a demo ao vivo prova mais que o número. (b) No slide 2, digam de onde vêm os 14h ("a viagem do meu pai") e liguem isso aos 11h40 do IER. (c) No slide 4, os 91% ganham o recorte: "de 2.002 autônomos que esperam mais de 5 h". (d) No slide 8, troquem "R$ 100/mês vs R$ 146/h" por "**paga-se se evitar 41 minutos de espera por caminhão por mês**" (100 ÷ 146 ≈ 0,68 h) e digam em uma frase quem fica com os R$ 525: a transportadora cobra do embarcador ou do recebedor, com prova. (e) Traduzam o jargão: "R$ 2,50 por tonelada por hora", "as 5 primeiras horas são de graça", "central da transportadora". **Protege H3 em 8 (evita 8→7) e H4 +1 se as perguntas forem respondidas sem hesitar.**
+3. **Fechar com o resultado, não com a URL, e ensaiar as perguntas difíceis.** O último slide deve trazer a conta e o pedido: "11h40 → R$ 525 com prova, por entrega; frota de 50 = R$ 113 mil/mês; próximo passo: piloto de 4 semanas com um recebedor" (é o "Começo rápido" do próprio site). A URL vai no rodapé. Ensaiem 5 respostas de 15 s: por que voz e não app; quem paga; o que acontece sem sinal (outbox offline); se a fala fica gravada (corrijam o README:42 em voz alta: o backend transcreve, mas não guarda a fala do recebedor em leitura aberta); por que o monorepo tem histórico importado (print do Discord). **H4 6→7 = +1, e é a base para chegar a 8 junto com o item 1.**
 
 ## Observações
 
-- O commit do backend usou `[skip ci]`, o que evitou um deploy e um reinício da voz a 50 min do prazo. Foi a escolha certa.
-- O `/llms.txt` não traz o link do vídeo. Não pesa na nota e não há mais como corrigir.
-- O teto de 20 ligações por dia pode acabar durante a avaliação. Ajustem pela variável de ambiente na AWS, sem commit, e ponham alarme de custo.
-- O ID da conta AWS continua no histórico do git. Não é credencial nem eliminatório, e as regras do time proíbem reescrever histórico.
-- O `PLAN.md` continua com *Demo path* e fases vazios. Isso não pesa na nota online, mas o roteiro da final tem de estar escrito antes de 12/12.
-- O README do mobile promete a tag `v0.1.0-entrega` (l.477), que não existe. Não pesa na nota.
-- `/registrar` e `/judge` escrevem só em `rodar-ideas`, que não é submetido, e podem continuar depois do prazo.
+- Os dois rodapés do pitch ("não é comprovante de cobrança" e "preço em validação") são honestos e ajudam a credibilidade com um júri de dados. Mantenham.
+- Os relatos de espera de "até 10 dias" em Itu são extremos. Se aparecerem no pitch, digam "relato, não medição", como faz o site. Senão, um jurado cético usa isso para desconfiar dos números com fonte.
+- O `PLAN.md` continua com *Demo path* vazio. O roteiro de 2 minutos da demo de hoje deveria estar escrito ali, ou no mínimo num papel com o celular de reserva já cadastrado. `rodar-ideas` não é repositório de código, então isto não é X8.
+- O site aponta o código para o `rodar-web` separado. Isso não é eliminatório, porque o conteúdo é o mesmo e ele é público, mas pode gerar a pergunta "qual repositório foi entregue?". A resposta é o monorepo, com os separados como espelho.
+- O `judge.yml` dentro das pastas dispara uma avaliação automática no `rodar-ideas`. Não é proibido e não expõe segredo (usa `secrets.IDEAS_DISPATCH_TOKEN`), mas se um jurado perguntar, digam que é uma checagem interna das regras.
+- O regulamento não diz quanto tempo dura o pitch na final. Confirmem no local e cortem slides antes de cortar a demo.
+- Depois de 15/12, os repositórios podem mudar de visibilidade. Até lá, não.

@@ -74,3 +74,4 @@ sobre o estado atual dos quatro repositórios, não só do que disparou.
 | 2026-11-30 20:06 | rodar-web@b06a1a6 | 27/40 | [judge-20261130-2004.md](judge-20261130-2004.md) |
 | 2026-11-30 20:55 | rodar-web@248b065 | 27/40 | [judge-20261130-2053.md](judge-20261130-2053.md) |
 | 2026-11-30 23:14 | rodar-web@559ca8a | 27/40 | [judge-20261130-2312.md](judge-20261130-2312.md) |
+| 2026-12-12 11:26 | manual (final; monorepo rodar@de6a288) | 28/40 | [judge-20261212-1126.md](judge-20261212-1126.md) |
