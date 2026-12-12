@@ -56,7 +56,7 @@ No máximo ~12 linhas:
 - **Passa dos 20/40?** Sim ou não, e o que mais ameaça.
 - As 3 mudanças de maior retorno.
 - Modo projeto: FALHAs primeiro, depois o tempo até 30/11 23h59. Depois do prazo, lembre que os repos estão congelados até as 10h de 12/12.
-- Modo final: tabela *Site no ar · Repositório · Slides do pitch · Geral*, em /10 e em %, simulada contra a real, as REGRESSÕES, se vale gastar um crédito e o tempo até 14h00 (meta) e 14h30 (prazo).
+- Modo final: tabela *Site no ar · Repositório · Slides do pitch · Geral*, em /10 e em %, simulada contra a real, o que precisa melhorar em cada um (ganho no item e na geral, em pontos e p.p.), as REGRESSÕES, se vale gastar um crédito e o tempo até 14h00 (meta) e 14h30 (prazo).
 - Modo palco: a nota /40, as 3 perguntas mais prováveis do júri e o que cortar para caber em 5 min.
 
 Não commite. Se o usuário quiser salvar, use `/commit` (relatório de judge é `docs:`, sem trailers). Na `main`, um `repos/<repo>/score.md` novo dispara a CI, que refaz o judge do projeto.
