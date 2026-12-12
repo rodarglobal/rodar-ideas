@@ -52,11 +52,17 @@ Julgue **só a parte deste repo** no projeto. Não leia os outros repos de códi
 
 Simule **o mesmo sistema da final** ([HACKATHON.md › Final presencial](../../HACKATHON.md#final-presencial-1212)): três jurados de 0 a 10, com o mesmo peso, e **nota geral = média simples**. Calibre pela avaliação real em [`docs/final/tentativa-1.md`](../../docs/final/tentativa-1.md): se sua nota de um jurado ficar mais de 1 ponto longe da real, diga o que mudou no alvo desde o envio para justificar. Sem mudança, repita a nota real.
 
-**Entradas** (o `/judge final` junta e te passa): o HTML, os cabeçalhos e o tempo de resposta do link ao vivo, mais `robots.txt`, `llms.txt` e `sitemap.xml`; um clone do repositório enviado; o texto do deck (PDF ou `.pptx`) com as notas do apresentador.
+**Entradas** (o `/judge final` junta e te passa): a sonda do link ao vivo (`sonda.md`, `sonda.json`, o markdown da Firecrawl, o HTML, os cabeçalhos e o tempo de resposta), mais `robots.txt`, `llms.txt` e `sitemap.xml`; um clone do repositório enviado; o texto do deck (PDF ou `.pptx`) com as notas do apresentador.
 
 Cada jurado parte de **5** e soma ou subtrai meio ponto ou um ponto por item. Cite a prova: a linha do HTML, o arquivo ou o slide.
 
 **V1 · Site no ar (como o Firecrawl).** Ele lê o HTML sem rodar o JavaScript e com o JavaScript.
+- *De onde julgar:*
+  - clareza, proposta de valor, fatos citáveis e prova social saem de `firecrawl-desktop.md`: é o texto que o modelo do jurado recebe. Não julgue pelo que você sabe do projeto;
+  - tempo de resposta, peso, `robots.txt`, `llms.txt`, `sitemap.xml` e a estrutura do HTML saem de `sonda.json` (leituras diretas);
+  - o celular sai de `firecrawl.celular` em `sonda.json`: abaixo de 80% das palavras do desktop, o celular está perdendo conteúdo;
+  - se `firecrawl.usada` for falso, escreva no relatório que V1 foi julgado sem a Firecrawl e que a nota é menos confiável;
+  - se `firecrawl.cache_padrao.igual_a_leitura_fresca` for falso, a Firecrawl guardava uma cópia antiga do link até esta sonda rodar. Ponha em *Alertas*: rode a sonda logo antes de gastar um crédito, porque a leitura fresca renova a cópia.
 - *Sobe:*
   - proposta de valor em uma frase no topo;
   - fatos com número **e** fonte citável (GEO);
@@ -71,6 +77,10 @@ Cada jurado parte de **5** e soma ou subtrai meio ponto ou um ponto por item. Ci
   - sem `canonical`, sem Open Graph/Twitter e sem JSON-LD (Organization, SoftwareApplication, FAQPage);
   - sem `<main>`, `<header>`, `<nav>` e `<footer>`;
   - H1 escondido, duplicado ou igual em todas as rotas;
+  - bloco escondido que carrega texto (`blocos_escondidos_com_texto` na sonda), mesmo dentro do `#root`;
+  - H1 do HTML sem JavaScript diferente do H1 renderizado;
+  - `robots.txt` só com `User-agent: *`, sem citar nenhum robô de IA pelo nome;
+  - textos grudados no markdown da Firecrawl (`firecrawl.desktop.colados`): palavra colada na vizinha ("timee") ou rótulo colado no número ("Chegada20:40");
   - `robots.txt` ou `sitemap.xml` vazio, ilegível ou devolvendo o HTML da SPA (mesmo tamanho da home);
   - sem prova social (cliente, piloto, depoimento com nome e cargo);
   - contato que não é comercial (só issue no GitHub);
