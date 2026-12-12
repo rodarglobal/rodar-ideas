@@ -1,5 +1,7 @@
 # rodar-web: o que falta, contra o que prometemos
 
+**12/12/2026 (final, 12h20):** `5713b0f` no ar: contato de volta ao e-mail pessoal (o `rodar.com` não recebe e-mail e está à venda). Conferido no site: mailto do Gmail, nenhum `rodar.com` no HTML, `llms.txt` com o contato, sitemap com 2 URLs, 0 erros de console. 186/186 unit, 5/5 e2e, typecheck, lint e build ok. Monorepo em `9f6d557`, igual à pasta `rodar-web`.
+
 **12/12/2026 (final, 12h):** `bbcdbe5` no ar na Vercel (conferido no site: `mailto:contatorodar.global@rodar.com`, nenhum gmail no HTML, `sitemap.xml` só com `/home` e `/llms.txt`, 0 erros de console). Contato oficial em domínio próprio no lugar do e-mail pessoal (index.html JSON-LD, `HomeContact`, `staticContent`, locales pt/en, smoke e2e); `.claude/launch.json` fora do git e no `.gitignore`. 186/186 testes, typecheck, lint, build e **5/5 e2e** (Chromium pré-instalado). Sincronizado no monorepo em `6e3f0a8`. Continua: site em `*.vercel.app` e prova social com nome. A posse do domínio `rodar.com` foi afirmada pelo time e não foi conferida daqui (sem DNS externo).
 
 **12/12/2026 (final):** `aa1bf7b` no ar na Vercel (conferido: título novo, canonical, OG, FAQPage, `<main>`, `robots.txt` de 79 bytes, `og.png` 200). Resolvido o que o jurado do site apontou, exceto domínio próprio (ainda `*.vercel.app`) e prova social com nome. 186/186 testes, typecheck, lint e build ok; e2e não rodou nesta sessão (navegador do Playwright fixado ausente).
