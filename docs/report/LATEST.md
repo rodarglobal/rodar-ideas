@@ -99,3 +99,58 @@ Resumo do `sh scripts/check-rules.sh` no monorepo (raiz e as quatro pastas): **0
 - O `judge.yml` dentro das pastas dispara uma avaliação automática no `rodar-ideas`. Não é proibido e não expõe segredo (usa `secrets.IDEAS_DISPATCH_TOKEN`), mas se um jurado perguntar, digam que é uma checagem interna das regras.
 - O regulamento não diz quanto tempo dura o pitch na final. Confirmem no local e cortem slides antes de cortar a demo.
 - Depois de 15/12, os repositórios podem mudar de visibilidade. Até lá, não.
+
+## Três notas (formato da plataforma)
+
+Reavaliação independente do mesmo alvo: o monorepo `rodarglobal/rodar@de6a288`, o site público e os 9 slides, **lidos como documento, sem apresentação ao vivo**. A nota geral é a média simples das três.
+
+| Item | Nota | Oficial | Diferença |
+|---|---|---|---|
+| Site no ar | **7,0** | 7,30 | −0,3 |
+| Repositório | **8,0** | 9,00 | −1,0 |
+| Slides do pitch | **5,0** | 4,14 | +0,9 |
+| **Geral** | **6,7** | 6,81 | −0,1 |
+
+### Site no ar: 7,0
+
+O que mais tira ponto:
+- A voz e o modo LIVE dependem do backend na AWS, que não foi verificado hoje (host bloqueado nesta sessão). Sem eles, a voz, o diferencial do produto, não aparece.
+- A home é pesada em 3D e JavaScript, e o caminho até a demo tem várias portas (`/home`, `/dashboard`, `/dashboard/mobile-demo`, `/mobile-web`, `/login`). O primeiro clique não é óbvio.
+- O link de código aponta para o `rodar-web` separado, não para o monorepo submetido. O formulário de contato é MOCK, embora declarado.
+
+O que mais sobe a nota:
+- Garantir hoje que "Começar com voz" e a ligação funcionam na URL pública. Isso é configuração no provedor, não commit.
+- Pôr um único botão "Ver a demo" logo na primeira tela.
+
+**Onde discordo da oficial:** estou um pouco abaixo porque não consegui provar o backend e a voz. Concordo que o site funciona sem instalar nada e é transparente: os dados fictícios aparecem como "Exemplo · dados fictícios", o cálculo diz "não é comprovante de cobrança" e as fontes estão listadas.
+
+### Repositório: 8,0
+
+O que mais tira ponto:
+- **A CI não roda no monorepo submetido.** Os workflows estão dentro das pastas e só rodam nos repositórios originais, então quem abre o `rodarglobal/rodar` não vê nenhum check verde.
+- O `rodar-keycloak` é um "protótipo pendente", sem seção de dependências nem separação de terceiros no README, e o `check-rules` aponta 12 RISCOS. O `rodar-web/README.md:42` diz "nem transcrita", mas o backend transcreve.
+- Há dívida visível: `MobileWebDemoPage.tsx` tem cerca de 1.200 linhas, o estado da demo fica em memória e o histórico foi importado por subtree, o que gera o risco de X1 por "histórico importado".
+
+O que mais sobe a nota (só depois do congelamento):
+- Uma CI na raiz que chame os testes das quatro pastas.
+- Corrigir o README:42 e completar o README do keycloak.
+
+**Onde discordo da oficial:** o 9,0 premia o README raiz, que é excelente, e os 841 testes, que a contagem estática confere. Só que um 9 exige ser "referência de qualidade", e um monorepo sem CI ativa, com uma frase de privacidade errada e uma parte em protótipo, não chega lá.
+
+### Slides do pitch (como documento): 5,0
+
+O que mais tira ponto:
+- **A demo é um print**, e o slide final é só a URL. Não há resultado, pedido nem próximo passo.
+- **Os números não fecham para um leitor de dados:**
+  - os "326 testes" contradizem os 841 do README;
+  - os 14h do slide 2 não têm fonte;
+  - os 91% aparecem sem o recorte;
+  - "R$ 100/caminhão/mês vs R$ 146/h" compara unidades diferentes e usa uma base da NTC de 2016;
+  - nenhum slide diz quem fica com os R$ 525.
+- **Tem jargão sem tradução** (t·h, franquia, CCO, Lei 11.442). O slide da família, lido sem o apresentador, passa pouca informação.
+
+O que mais sobe a nota:
+- Um slide final com a conta e o pedido: R$ 525 por entrega, cerca de R$ 113 mil por mês numa frota de 50 e um piloto de 4 semanas.
+- Corrigir os números: 841 testes, "paga-se com 41 min de espera evitada por caminhão por mês", a fonte dos 14h e o recorte dos 91%.
+
+**Onde discordo da oficial:** fico 0,9 acima porque os slides têm o problema em uma frase, números com fonte nomeada (IER/SETCESP, CNTA, ANTT), o fluxo em 3 passos, um modelo de receita com preço e ressalvas honestas. Isso é mais do que "confuso" (3-4). Concordo que é a parte mais fraca da entrega e que **o meu H4 = 6 foi otimista**: ele presumia uma demo ao vivo, que os slides sozinhos não mostram.
