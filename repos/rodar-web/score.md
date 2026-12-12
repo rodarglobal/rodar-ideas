@@ -1,68 +1,75 @@
-# Judge: rodar-web, 2026-11-30 23:11
+# Judge: rodar-web, 2026-12-12 11:38
 
-Gatilho: push na main de rodar-web 559ca8a por HenryFacens. Commit avaliado: 559ca8a.
+Gatilho: push na main de rodar-web aa1bf7b por HenryFacens. Commit avaliado: aa1bf7b.
 
 **Nota do repo: 16 / 20** (H1+H2)
 
-Desde o último score (`248b065`, 16/20, 30/11 20:52), entrou um commit:
+Desde o último score (`559ca8a`, 16/20, 30/11 23:11), entrou um commit, `aa1bf7b` (12/12, 11:37 BRT, dentro da janela da final, que abriu às 10h). Ele mexe em 12 arquivos (+103/−37), e só na home pública:
 
-- `559ca8a`, 1 linha do `README.md:47`: o vídeo de apresentação passa de `youtu.be/1K5iVs-vpV0` para `youtu.be/88lBMsY6Y_I`. Nenhum código mudou.
+- `index.html`: o `title` e a `meta description` deixam de ser de demo ("RODAR · CCO", "Demonstração local") e passam a dizer a proposta de valor. Entram também `canonical`, `robots`, Open Graph e Twitter com `public/og.png` (1200×630) e JSON-LD de Organization e SoftwareApplication. O FAQPage é gerado no build a partir das perguntas da página (`homeFaqJsonLd`, `vite.config.ts`).
+- `public/robots.txt` e `public/sitemap.xml` passam a ser arquivos de verdade, e não o HTML da SPA.
+- A versão em texto (`staticContent.ts`) ganha `<header><nav>`, `<main>` com o H1 e `<footer>`. O H1 agora diz a proposta de valor.
+- O contato deixa de ser MOCK com link para issue no GitHub: o formulário valida e abre um `mailto:` com a mensagem pronta (`HomeContact.tsx`).
+- O README (*O que é simulado*) e `docs/ARQUITETURA.md` foram atualizados no mesmo commit, e os testes de unidade e o e2e foram ajustados.
 
-**Conferido agora (23:11):**
+**Conferido agora (11:38):**
 
-- `npm ci`, `npm test` **186/186** e `npm run lint` limpo (183 arquivos). Não refiz o build porque nenhum arquivo de código ou configuração mudou desde `248b065`, quando ele passou.
-- Em produção, `/home`, `/dashboard`, `/dashboard/mobile-demo` e `/mobile-web` responderam 200. O `/health` do backend responde `ok` e `banco_ok`, com sha `0ad28e5`, `auth_obrigatoria: true` e voz, Twilio, SIP e `demo_ligacao` configurados (igual às 20:52).
-- **Vídeo novo:** o oEmbed do YouTube responde 200 para `88lBMsY6Y_I`, então o vídeo não é privado (é público ou não listado). O título é o mesmo do anterior ("hackbrasil 2026 v3 legendado"), mas o upload é de outro canal (o anterior estava no canal de outro integrante). **A duração não foi lida:** o YouTube pediu "Sign in to confirm you're not a bot" ao IP da CI, o que é bloqueio anti-robô de datacenter e não prova que o vídeo exige login.
+- `npm ci` ok, `npm test` **186/186**, `npm run lint` limpo (183 arquivos), `npm run build` ok. Continua o aviso de chunk acima de 500 kB.
+- Em produção (Vercel), o deploy já é o `aa1bf7b`. `/home` responde 200 com TTFB de 86 ms e 21 kB de HTML, e o `title` novo e o FAQPage estão no HTML. `/robots.txt` tem 79 B, `/sitemap.xml` 608 B, `/llms.txt` 14 kB e `/og.png` 68 kB, todos com 200. `robots.txt` e `sitemap.xml` não devolvem mais o HTML da SPA.
+- Nenhum `.idea`, `.DS_Store`, `node_modules` ou `.env` versionado.
 
-**Saída de `sh scripts/check-rules.sh ../rodar-web`: 0 FALHA e 2 RISCOS.**
+**Saída de `sh scripts/check-rules.sh ../rodar-web`: 0 FALHA e 1 RISCO.**
 
-- X1, X3 e X4: OK. O repo é público, não é fork, tem LICENSE e o primeiro commit é de 22/11/2026 04:22.
+- X1, X3 e X4: OK. O repo é público, não é fork, tem LICENSE e o primeiro commit é de 22/11/2026.
 - S4/S5: OK em execução, dependências, demo HTTPS, vídeo, simulado e terceiros.
-- X6: nenhum `.env` nem credencial. O RISCO vem de `docs/RODAR-telas/dashboard/04-trip-dispatch-cadastro/index.html:79` e `src/assets/locales/dispatch.ts:62,216,292,446`, que são placeholders E.164 (`+5511999999999`) em mensagens de validação, ou seja, fictícios.
-- X7/X8: a main está em dia com o remote. **RISCO de prazo:** faltam 0h48m.
+- X6: nenhum `.env` nem credencial. O RISCO vem de `docs/RODAR-telas/dashboard/04-trip-dispatch-cadastro/index.html:79` e `src/assets/locales/dispatch.ts:62,216,292,446`. São o placeholder E.164 `+5511999999999` em mensagens de validação, portanto fictícios: OK.
+- X7/X8: OK. A submissão online está encerrada e o congelamento acabou às 10h de 12/12.
 
 ## Alertas
 
-- **Prazo (0h48m): este é o último push no rodar-web.** A partir das 00h00 de 01/12 qualquer commit é X8 e desclassifica. Até lá, só um push que salve S5, e nada mais.
-- **Precisa de humano (S5/X7): o link do formulário do Hack Brasil tem de ser o `88lBMsY6Y_I`, e o vídeo tem de ter no máximo 3:00.** São dois uploads com o mesmo título em canais diferentes, o que facilita trocar um pelo outro sem perceber. Abram o link do painel do Hack Brasil em aba anônima, conectados a outra conta ou a nenhuma, e confirmem a duração e que ele abre sem login. Se o formulário estiver com o link antigo, o júri vê um vídeo e o README aponta outro.
-- **A voz continua sendo o primeiro clique recomendado, e o saldo não está confirmado.** `README.md:42` e o `/llms.txt` mandam o jurado para "Começar com voz". O `STATUS.md` registra os dois provedores sem crédito e nenhuma recarga. Com `auth_obrigatoria: true` no backend, ninguém refez o tour com voz na URL pública. Se falhar, o jurado vê `rodar.voz_indisponivel` na entrada: **H1 8→7**.
-- **O vídeo da submissão só aparece em *Comece por aqui*.** A linha *Ver sem instalar nada* (`README.md:56`) lista só os tours de 1 min, e um jurado pode achar que um deles é o vídeo da submissão. Depois do prazo isso não se corrige no repo. Na final, citem o link certo no slide.
-- **STATUS desatualizado:** `repos/rodar-web/STATUS.md:3` traz o commit verificado `09380ad`. A linha 80 ainda diz "Vídeo de 3 min ainda não gravado/linkado", e a linha 64 diz que o comentário-lembrete está no README. O link entrou em `b06a1a6`, foi trocado em `559ca8a`, e o HEAD é `559ca8a`. Quem corrige é o time, com `/registrar rodar-web`, que mexe só no `rodar-ideas` e não no repo congelado.
+- **Precisa de humano (V2, aderência): o repositório enviado na final é o monorepo `rodarglobal/rodar`, e não o `rodar-web`.** O link ao vivo já mostra o `aa1bf7b`, com SEO, `robots.txt`, `sitemap.xml` e contato por e-mail. Se o `rodar-web/` dentro do monorepo não receber esse commit antes do envio, o Devin vê no site algo que não está no código, e esse é o item "o que o link ao vivo mostra e não está no código". Sincronizem o monorepo antes de gastar um crédito. Não li o monorepo, porque o modo repositório não abre os outros repos.
+- **Sinais de SEO que se contradizem (V1).** O `index.html` é o mesmo para todas as rotas. Por isso `/dashboard`, `/dashboard/mobile-demo` e `/mobile-web` saem com o mesmo `title`, a mesma `canonical` (`/home`) e o mesmo H1 da versão em texto. Ao mesmo tempo, o `sitemap.xml` lista essas rotas como páginas próprias. Um crawler lê "indexe estas 4 URLs" e "as 4 são a /home". As saídas: tirar do sitemap as rotas que canonizam para `/home`, ou dar `title` e `canonical` por rota no build. Também vale para o checklist "H1 igual em todas as rotas".
+- **No HTML sem JavaScript, o H1 fica dentro de um bloco escondido visualmente** (`clip-path:inset(50%)` em `#rodar-texto`). O conteúdo é o mesmo da página e sai dos mesmos locales, então é fallback e **não é prompt injection**. Mesmo assim, um leitor estrito pode marcar "H1 escondido". Isso já existia antes e não é regressão.
+- **O contato comercial é o e-mail pessoal (gmail) de um integrante,** no texto, no `mailto:` e no `contactPoint` do JSON-LD. Não é X6: é dado do próprio time, publicado por escolha dele. Para o V1, porém, um e-mail de domínio próprio pesa mais que um gmail, e o site continua num subdomínio de prévia (`rodar-web-beta.vercel.app`).
+- **STATUS desatualizado:** `repos/rodar-web/STATUS.md:3` ainda traz `09380ad` como commit verificado, e a linha 83 diz "171 testes" (são 186). O STATUS também não registra o `aa1bf7b`, que tira o contato do MOCK e cria SEO, `robots.txt` e `sitemap.xml`. Quem corrige é o time, com `/registrar rodar-web`.
+- **Pontos fortes conferidos, sem regressão.** A proposta de valor específica agora está também no `title` e no H1. As fontes (`HOME_SOURCES`), a transparência (README *O que é simulado*, "Dados de demonstração fictícios" no rodapé) e o `/llms.txt` (200, Markdown) continuam lá. O fallback em texto ficou melhor, e o HTTP 200 responde rápido.
 
 ## Pontuação
 
 | # | Critério | Nota (0-10) | Justificativa |
 |---|---|---|---|
-| H1 | Execução técnica | 8 | Os 4 endereços públicos e o `/health` deram 200. As telas são as mesmas desde `5a27acd`: entrada sem login, R$ 525 no primeiro segundo, OCOREN com erros tratados e aviso quando falta voz. Não sobe para 9: não vi o vídeo, não há registro de tour completo com ligação real na URL pública e o saldo de voz, que é o primeiro clique recomendado, segue sem confirmação desde a autenticação nova no backend. |
-| H2 | Implementação técnica | 8 | Nada mudou no código. A CI roda lint, typecheck, 186 testes, build e e2e com Playwright. A versão em texto sai dos mesmos locales da página. LiveKit, SSE, Google Routes e EDI continuam bem usados. Não chega a 9: `MobileWebDemoPage.tsx` tem cerca de 1.200 linhas, o OCOREN não tem teste contra o backend real, há chunk acima de 500 kB e `HomeField` não tem teste de componente. |
+| H1 | Execução técnica | 8 | O site está no ar com o commit novo, e os 6 endereços conferidos responderam 200 (TTFB abaixo de 100 ms). O contato deixou de ser MOCK: o formulário abre um `mailto:` com assunto e corpo prontos (`HomeContact.tsx:17-28`), e com isso sai um item simulado. Não sobe para 9 pelo mesmo motivo de 30/11: não há registro de um tour completo com voz e ligação real na URL pública, e esse é o primeiro clique recomendado no README. |
+| H2 | Implementação técnica | 8 | A mudança é limpa. O FAQPage sai dos mesmos locales que a página (`homeFaqJsonLd`) e escapa `<`. O plugin do Vite usa um replacer em função, o que evita `$&` no conteúdo, e falha o build se o `#root` faltar. O teste confere a estrutura `header/nav/main/footer`, e o README e a ARQUITETURA foram atualizados junto. Não chega a 9: `homeFaqJsonLd` e a montagem do `mailto:` não têm teste próprio, as metatags estáticas valem para todas as rotas (veja os Alertas) e seguem as pendências antigas (`MobileWebDemoPage.tsx` com cerca de 1.200 linhas, chunk acima de 500 kB, OCOREN sem teste contra o backend real). |
 | H3 | Impacto | avaliado no projeto | Sem nota aqui. |
-| H4 | Comunicação | avaliado no projeto | Sem nota aqui. O vídeo novo é público ou não listado; a duração e o conteúdo precisam de humano. |
-| | **Total do repo** | **16/20** | Igual ao anterior. Trocar o link não muda o que o produto faz. |
+| H4 | Comunicação | avaliado no projeto | Sem nota aqui. |
+| | **Total do repo** | **16/20** | Igual ao anterior. O commit melhora sobretudo o V1 (site no ar) da final, e não muda o que o produto faz. |
 
 ## Eliminatórios
 
 | # | Regra | Status | Nota |
 |---|---|---|---|
-| X1 | Repo público, criado depois de 04/11 21h | OK | Primeiro commit em 22/11/2026 04:22 |
-| X2 | Nenhum código privado anterior ao evento | OK (com ressalva) | O README declara a origem AvisAI em 21–22/11/2026, depois da abertura |
+| X1 | Repo público, criado depois de 04/11 21h | OK | Primeiro commit em 22/11/2026 |
+| X2 | Nenhum código privado anterior ao evento | OK (com ressalva) | O README declara a origem AvisAI em 21 e 22/11/2026, depois da abertura |
 | X3 | Licença | OK | MIT |
 | X4 | Público até 15/12 | OK | Público e não é fork |
-| X6 | Sem dado pessoal real | OK (com ressalva) | Os achados são placeholders E.164. O mascaramento do número do visitante é do backend e não foi verificado aqui |
-| X8 | Nenhum commit de 01/12 a 12/12 | OK até agora | `559ca8a` é de 30/11 23:09. Nenhum push a partir de 00h00 |
+| X6 | Sem dado pessoal real de terceiros | OK | Os achados são placeholders E.164. O e-mail de contato é do próprio time |
+| X8 | Nenhum commit de 01/12 até as 10h de 12/12 | OK | `aa1bf7b` é de 12/12, 11:37 BRT, dentro da janela da final. Antes dele, o último era `559ca8a` (30/11, 23:09) |
 | — | Segredo no git | OK | Só o `.env.example` |
-| — | Mocks declarados no README | OK | *O que é simulado*, login simulado e Keycloak como protótipo |
+| — | Prompt injection / texto escondido com instrução | OK | O `#rodar-texto` escondido repete o conteúdo visível. Não há instrução para robô |
+| — | Mocks declarados no README | OK | *O que é simulado* foi atualizado: o contato agora é `mailto:`, e a calculadora não envia dados |
 | — | Terceiros declarados | OK | Google Maps, Routes API, OSRM/OSM, LiveKit e SIP/Twilio |
-| S4 | Link de demo HTTPS no README | OK | Vercel e `/health` do backend deram 200 |
-| S5 | Link do vídeo de até 3 min no README | OK no link; duração e igualdade com o formulário **precisam de humano** | `README.md:47` aponta `youtu.be/88lBMsY6Y_I`, o oEmbed responde 200 (não é privado) |
+| S4 | Link de demo HTTPS no README | OK | Vercel com 200 |
+| S5 | Link do vídeo no README | OK | Sem mudança desde `559ca8a` |
 
-## Maior retorno
+## Maior retorno (até 14h30)
 
-1. **Antes das 23h59, conferir que o link do vídeo no formulário do Hack Brasil é `youtu.be/88lBMsY6Y_I`, que dura no máximo 3:00 e que abre em aba anônima.** Isso é no painel, sem commit. Assim **não se perde S5/X7**, e o H4 do projeto fica protegido. Se o vídeo passar de 3 min, quem decide é o time: republicar o vídeo mais curto com o mesmo ID não é possível, então o único jeito de corrigir é subir um novo e trocar o link no formulário, com um último push no README antes das 23h59. Sem esse caso, nenhum push.
-2. **Agora, na URL pública e em aba anônima, fazer um tour completo em "Começar com voz", com ligação real.** Se a voz falhar, recarreguem o crédito do LiveKit ou da OpenAI. Isso não exige commit, vale para todo o período de avaliação e **evita H1 8→7 (−1)**. Depois de 23h59, não troquem a recomendação do README: resolvam só no provedor.
-3. **Até a final, acompanhar o saldo dos provedores de voz e manter Vercel, backend e vídeo no ar.** Na final presencial, abram o pitch com o tour completo funcionando ao vivo. Se o tour completo com ligação real ficar provado (no vídeo ou ao vivo), **H1 8→9 = +1**.
+1. **Levar o `aa1bf7b` para o `rodar-web/` do monorepo `rodarglobal/rodar` antes de reenviar.** Isso evita que o V2 perca pontos por aderência (site diferente do código) e garante que o V1 veja o SEO novo no código que for avaliado. São cerca de 10 min. Sem isso, o ganho no V1 pode ser anulado pela queda no V2.
+2. **Acertar o `sitemap.xml` e a `canonical` por rota.** O caminho mais rápido é deixar no sitemap só `/home` e `/llms.txt`. O melhor é gerar no build `title`, `canonical` e `og:url` por rota. Isso tira o sinal contraditório que o V1 (Firecrawl) lê, entre +0,5 e +1 no V1, e leva 15 a 40 min.
+3. **Fazer agora, em aba anônima na URL pública, um tour completo em "Começar com voz" com ligação real e gravar a tela.** Isso protege o H1 deste repo (evita 8→7 se a voz falhar na mão do júri) e serve de prova para a demo do palco. Se o tour ficar provado, **H1 8→9 = +1**. Leva 10 min e não exige commit.
 
 ## Observações
 
-- O título público do vídeo ("hackbrasil 2026 v3 legendado") pode ser trocado no YouTube sem commit, por exemplo para "RODAR: caminhão parado na doca, avisado antes". Ele também é igual ao do vídeo antigo, o que confunde. Vale tirar o antigo de circulação ou deixar o título dele diferente.
-- O YouTube pediu verificação anti-robô ao IP da CI. Por isso esta avaliação não consegue ler a duração do vídeo. Não é um defeito do vídeo.
-- Entre 01/12 e 12/12, nenhum commit neste repo (X8). `/registrar` e `/judge` escrevem só no `rodar-ideas`, que não é submetido, e podem seguir.
+- O `Organization.description` do JSON-LD é "Time do Hack Brasil 2026, trilha Logística & automação.", que descreve o time e não a empresa. Uma frase sobre o produto, como a da `meta description`, ajuda no GEO.
+- O `Offer` do JSON-LD tem `price: 100 BRL` "por caminhão por mês, em validação". Confiram se é o mesmo número do deck: preço diferente entre site e slides é contradição para o V3.
+- O `og:image:alt` usa o fecho do pitch ("Quem move o Brasil não pode ficar parado."), que é coerente com o palco.
+- Depois do envio das 14h30, voltem a congelar: nenhum push que mude o link ao vivo depois da última avaliação, porque o site precisa continuar batendo com o código enviado.
