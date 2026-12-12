@@ -27,6 +27,14 @@ A `main` sempre tem a nota do projeto inteiro. A cada push na `main` de um repos
 
 Para rodar na mão: aba *Actions* → *Judge* → *Run workflow*. O fluxo completo está em [`repos/README.md`](repos/README.md).
 
+## Judge da final com a Firecrawl
+
+O `/judge final` lê o link ao vivo com [`scripts/sonda-site.py`](scripts/sonda-site.py), do jeito que o jurado virtual do site lê: a página renderizada pela Firecrawl (desktop e celular, sem cache), mais as leituras diretas de tempo de resposta, peso, `robots.txt`, `llms.txt`, `sitemap.xml` e do HTML sem JavaScript.
+
+- **Chave:** ponha `FIRECRAWL_API_KEY=...` no arquivo `.env` deste repositório (o git ignora) ou exporte a variável no terminal. Cada execução gasta 3 leituras.
+- **Sem chave**, a sonda faz só as leituras diretas e avisa que a nota do site fica menos próxima da real.
+- **Só a sonda**, sem o judge: `python3 scripts/sonda-site.py https://rodar-web-beta.vercel.app/home`.
+
 ---
 
 # Hackathon kit

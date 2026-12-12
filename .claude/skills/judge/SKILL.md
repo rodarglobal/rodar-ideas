@@ -24,12 +24,18 @@ Salve tudo numa pasta temporária. Nada disso vai para o git.
 
 ```bash
 U=https://rodar-web-beta.vercel.app; D=$(mktemp -d)
-curl -sS -o $D/home.html -D $D/headers.txt -w 'http=%{http_code} ttfb=%{time_starttransfer}s total=%{time_total}s bytes=%{size_download}\n' $U/home > $D/timing.txt
-for f in robots.txt llms.txt sitemap.xml; do curl -sS -o $D/$f -w "$f %{http_code}\n" $U/$f; done >> $D/timing.txt
+python3 scripts/sonda-site.py $U/home --saida $D > $D/sonda.md; cat $D/sonda.md
 git clone --depth 1 https://github.com/rodarglobal/rodar $D/repo && sh scripts/check-rules.sh $D/repo > $D/check-rules.txt
 ```
 
 - Deck `.pptx`: extraia o texto e as notas com `python3 -c` + `python-pptx`, ou com o script `slide_text.py` da skill pptx. Deck `.pdf`: use `pdftotext -layout`.
+- **A sonda lê o link como o jurado do site** ([`scripts/sonda-site.py`](../../../scripts/sonda-site.py)):
+  - direto por HTTP: tempo de resposta, peso, `robots.txt`, `llms.txt`, `sitemap.xml` e o HTML sem JavaScript;
+  - pela **Firecrawl**: a página renderizada em markdown, no desktop e no celular, sem cache. É esse markdown que o modelo do jurado lê.
+  - Ela grava em `$D`: `sonda.md` (a ficha), `sonda.json`, `home.html`, `headers.txt`, `timing.txt`, os três arquivos de robô, `firecrawl-desktop.md` e `firecrawl-celular.md`.
+- **Chave da Firecrawl:** `FIRECRAWL_API_KEY` no ambiente ou no `.env` deste repositório (ignorado pelo git). Cada execução gasta 3 leituras. Nunca mostre a chave.
+- **Sem chave**, a sonda faz só as leituras diretas e avisa. Diga no relatório que V1 foi julgado sem a Firecrawl.
+- A Firecrawl guarda cópia de cada página por até 2 dias. A sonda lê a cópia guardada e depois faz a leitura fresca, que **renova a cópia**. Rode a sonda logo antes de gastar um crédito, para o jurado não ler o site antigo.
 - Se o host do link estiver bloqueado pela rede, diga isso e use a última avaliação real de V1, sem inventar nota.
 
 ## 2. Delegar ao agente `judge`
