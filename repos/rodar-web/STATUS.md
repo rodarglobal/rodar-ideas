@@ -1,5 +1,7 @@
 # rodar-web: o que falta, contra o que prometemos
 
+**12/12/2026 (final, 12h):** `bbcdbe5` no ar na Vercel (conferido no site: `mailto:contatorodar.global@rodar.com`, nenhum gmail no HTML, `sitemap.xml` só com `/home` e `/llms.txt`, 0 erros de console). Contato oficial em domínio próprio no lugar do e-mail pessoal (index.html JSON-LD, `HomeContact`, `staticContent`, locales pt/en, smoke e2e); `.claude/launch.json` fora do git e no `.gitignore`. 186/186 testes, typecheck, lint, build e **5/5 e2e** (Chromium pré-instalado). Sincronizado no monorepo em `6e3f0a8`. Continua: site em `*.vercel.app` e prova social com nome. A posse do domínio `rodar.com` foi afirmada pelo time e não foi conferida daqui (sem DNS externo).
+
 **12/12/2026 (final):** `aa1bf7b` no ar na Vercel (conferido: título novo, canonical, OG, FAQPage, `<main>`, `robots.txt` de 79 bytes, `og.png` 200). Resolvido o que o jurado do site apontou, exceto domínio próprio (ainda `*.vercel.app`) e prova social com nome. 186/186 testes, typecheck, lint e build ok; e2e não rodou nesta sessão (navegador do Playwright fixado ausente).
 
 30/11/2026 · commit verificado: `09380ad` (versão em texto da landing em `620ee7e`/`09380ad`, 186/186 testes, CI verde; antes só README) · leitura de código em `5a27acd` (main de [rodarglobal/rodar-web](https://github.com/rodarglobal/rodar-web)). Entre `033c898` e `9e47bef` entraram os relatos de campo (`27b37b4`) e o aviso de voz sem crédito (`45570d7`), de outras sessões: não reconferidos aqui além da suíte.
