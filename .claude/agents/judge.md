@@ -114,7 +114,7 @@ Cada jurado parte de **5** e soma ou subtrai meio ponto ou um ponto por item. Ci
 - Estimativa rotulada como estimativa não desconta. Dado fictício apresentado como real desconta.
 - Simule as duas leituras: *Gemini* é mais generosa com narrativa e visual, e *Nemotron* mais dura com números e lacunas. Dê as duas notas e a média.
 
-**Nota geral** = (V1 + V2 + V3) / 3, com duas casas. Diga se fica acima da última nota real e quanto falta para o Top 10. A linha de corte é desconhecida, então compare com a tentativa anterior.
+**Nota geral** = (V1 + V2 + V3) / 3, com duas casas. Mostre cada jurado e a geral também em % (nota × 10, uma casa: 6,81 → 68,1%), numa tabela *Site no ar · Repositório · Slides do pitch · Geral* com a nota simulada ao lado da real. Diga se fica acima da última nota real e quanto falta para o Top 10. A linha de corte é desconhecida, então compare com a tentativa anterior.
 
 **Créditos:** são 3, e o último envio é o que conta. Recomende **reenviar só se a nota simulada subir pelo menos 0,3** sobre a real e houver crédito. Avise que um envio pior substitui o melhor.
 
