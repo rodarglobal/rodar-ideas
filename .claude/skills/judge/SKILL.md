@@ -28,6 +28,7 @@ python3 scripts/sonda-site.py $U/home --saida $D > $D/sonda.md; cat $D/sonda.md
 git clone --depth 1 https://github.com/rodarglobal/rodar $D/repo && sh scripts/check-rules.sh $D/repo > $D/check-rules.txt
 ```
 
+- O judge roda o *Checklist do deck* (C1-C10), feito da avaliação real do deck v5 ([tentativa 2](../../../docs/final/tentativa-2.md)). Na resposta, liste os C que faltam.
 - Deck `.pptx`: extraia o texto e as notas com `python3 -c` + `python-pptx`, ou com o script `slide_text.py` da skill pptx. Deck `.pdf`: use `pdftotext -layout`.
 - **A sonda lê o link como o jurado do site** ([`scripts/sonda-site.py`](../../../scripts/sonda-site.py)):
   - direto por HTTP: tempo de resposta, peso, `robots.txt`, `llms.txt`, `sitemap.xml` e o HTML sem JavaScript;

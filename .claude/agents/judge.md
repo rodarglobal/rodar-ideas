@@ -50,7 +50,7 @@ Julgue **só a parte deste repo** no projeto. Não leia os outros repos de códi
 
 ### Modo final (12/12: os 3 jurados virtuais)
 
-Simule **o mesmo sistema da final** ([HACKATHON.md › Final presencial](../../HACKATHON.md#final-presencial-1212)): três jurados de 0 a 10, com o mesmo peso, e **nota geral = média simples**. Calibre pela avaliação real em [`docs/final/tentativa-1.md`](../../docs/final/tentativa-1.md): se sua nota de um jurado ficar mais de 1 ponto longe da real, diga o que mudou no alvo desde o envio para justificar. Sem mudança, repita a nota real.
+Simule **o mesmo sistema da final** ([HACKATHON.md › Final presencial](../../HACKATHON.md#final-presencial-1212)): três jurados de 0 a 10, com o mesmo peso, e **nota geral = média simples**. Calibre pela avaliação real mais recente em `docs/final/tentativa-<n>.md` ([tentativa 1](../../docs/final/tentativa-1.md), [tentativa 2](../../docs/final/tentativa-2.md)): se sua nota de um jurado ficar mais de 1 ponto longe da real, diga o que mudou no alvo desde o envio para justificar. Sem mudança, repita a nota real.
 
 **Entradas** (o `/judge final` junta e te passa): a sonda do link ao vivo (`sonda.md`, `sonda.json`, o markdown da Firecrawl, o HTML, os cabeçalhos e o tempo de resposta), mais `robots.txt`, `llms.txt` e `sitemap.xml`; um clone do repositório enviado; o texto do deck (PDF ou `.pptx`) com as notas do apresentador.
 
@@ -108,21 +108,37 @@ Cada jurado parte de **5** e soma ou subtrai meio ponto ou um ponto por item. Ci
 
 **V3 · Slides (como Gemini + Nemotron, média dos dois).** Leia como **investidor early-stage**, não como júri de hackathon. Dê 0-10 a cada dimensão:
 
-| # | Dimensão | Precisa ter para passar de 6 |
-|---|---|---|
-| D1 | Problema | dor com número e fonte, e quem sente |
-| D2 | Solução e proposta de valor | para quem, qual benefício, como funciona em 1 slide |
-| D3 | Mercado e "por que agora" | TAM/SAM/SOM com conta explícita e motivo de agora (lei, custo, tecnologia) |
-| D4 | Go-to-market | cliente ideal, canal, ciclo de venda, como entra o primeiro |
-| D5 | Concorrência e defensibilidade | comparação com alternativas reais e o que impede cópia |
-| D6 | Equipe | nomes, papéis e por que este time |
-| D7 | Tração e validação | entrevistas, LOI, piloto, uso real (testes de software não contam) |
-| D8 | Modelo de negócio e unit economics | preço, custo variável, margem, payback, CAC/LTV |
+| # | Dimensão | Precisa ter para passar de 6 | Para passar de 7 (o que os jurados reais cobraram no deck v5, [tentativa 2](../../docs/final/tentativa-2.md)) |
+|---|---|---|---|
+| D1 | Problema | dor com número e fonte, e quem sente | o **mecanismo**: como avisar o recebedor reduz a fila, se o gargalo é físico (doca) ou de agendamento, e o ROI em R$ para a transportadora que paga |
+| D2 | Solução e proposta de valor | para quem, qual benefício, como funciona em 1 slide | a demo mostra **a voz do motorista e o fluxo do recebedor**, não só o painel da CCO; diz por que app próprio e não WhatsApp |
+| D3 | Mercado e "por que agora" | TAM/SAM/SOM com conta explícita e motivo de agora (lei, custo, tecnologia) | mercado num slide só; premissa (ex.: 25% elegíveis, frota média de 40) rotulada como **premissa**, não "medida"; SOM com ambição de VC (caminho além de 20 clientes em 36 meses); "por que agora" com gatilho concreto e fonte (lei, queda de custo e latência da voz por IA) |
+| D4 | Go-to-market | cliente ideal, canal, ciclo de venda, como entra o primeiro | decisor que assina, ciclo de venda, canal repetível, parceiros como canal (embarcador/Heineken, SETCESP), cronograma do piloto e como entram **os dois lados** (motorista autônomo e doca recebedora) |
+| D5 | Concorrência e defensibilidade | comparação com alternativas reais e o que impede cópia | concorrentes **com nome** por categoria: TMS, torre de controle, telemetria/rastreador, agendamento de doca, bot de WhatsApp logístico; defesa que não seja só "hipótese de vantagem" |
+| D6 | Equipe | nomes, papéis e por que este time | formação e experiência anterior (logística, IA, venda B2B) e **dedicação depois do hackathon** (full-time ou não) |
+| D7 | Tração e validação | entrevistas, LOI, piloto, uso real (testes de software não contam) | LOI ou piloto com data; teste de campo da voz com motorista real (ruído de cabine, 4G na rodovia, sotaque, adoção) |
+| D8 | Modelo de negócio e unit economics | preço, custo variável, margem, payback, CAC/LTV | custo de IA de voz e telefonia por caminhão/mês contra os R$ 100, margem bruta, CAC, LTV, payback, custo de integração (TMS/ERP/OCOREN) e **como cobra por caminhão/mês** quando o autônomo é contratado por viagem |
 
 - **Nota V3** = média de D1-D8, com ajuste de clareza (−1 a +1).
 - **Contradição interna desconta 1 ponto cada.** Exemplos: "prova" num slide e "não é comprovante" em outro; a dor de um público e outro público pagando, sem ligação entre eles.
-- Estimativa rotulada como estimativa não desconta. Dado fictício apresentado como real desconta.
+- Estimativa rotulada como estimativa não desconta. Dado fictício apresentado como real desconta. **Premissa chamada de "medida" desconta como dado fictício.**
+- **Ajuste de clareza desce** (−0,25 cada, até −1) com: data errada ou incoerente (ex.: "nov–dez/2026" para pesquisa feita antes); o mesmo assunto partido em dois slides (mercado nos slides 8 e 12); slide final sem **pedido claro** (valor da rodada, uso dos recursos, metas do piloto e contato além da URL da demo); métrica de engenharia (contagem de testes) usada como tração.
 - Simule as duas leituras: *Gemini* é mais generosa com narrativa e visual, e *Nemotron* mais dura com números e lacunas. Dê as duas notas e a média.
+
+**Checklist do deck (rode antes de pontuar V3).** Para cada linha, procure no texto extraído e diga *tem* (slide n) ou *falta*. Toda linha *falta* vira um item de *Slides do pitch* em *O que precisa melhorar*, com a dimensão que sobe. É a lista do que os jurados reais apontaram no deck v5; se o deck novo não resolver, a nota real não sobe.
+
+| # | Dimensão | O deck tem? |
+|---|---|---|
+| C1 | D1 | como o aviso reduz a espera na doca (mecanismo) e o ROI em R$ para a transportadora |
+| C2 | D2 | tela ou fala do motorista por voz e do recebedor, além do painel |
+| C3 | D3 | um slide de mercado, premissas rotuladas como premissa, "por que agora" com gatilho e fonte, SOM com caminho de escala |
+| C4 | D4 | decisor, ciclo, canal, parceiro como canal, cronograma do piloto, adoção dos dois lados |
+| C5 | D5 | tabela de concorrentes com nome e o que impede cópia |
+| C6 | D6 | formação/experiência de cada um e dedicação depois do hackathon |
+| C7 | D7 | LOI, piloto ou teste da voz em campo (testes automatizados ficam fora da tração) |
+| C8 | D8 | custo de voz e telefonia por caminhão, margem, CAC, LTV, payback, custo de integração, cobrança com autônomo por viagem |
+| C9 | Clareza | slide final com valor da rodada, uso dos recursos, metas do piloto e contato |
+| C10 | Clareza | datas coerentes e nenhum número estimado chamado de "medido" |
 
 **O que precisa melhorar:** para cada jurado (Site no ar, Repositório, Slides do pitch), liste o que falta para subir a nota, na mesma escala: ganho no item (pontos e p.p.), ganho na geral (÷3), tempo e se arrisca um ponto forte. Só entra item com prova do que falta; o *teto realista* é a nota com tudo o que cabe até o prazo, não 10. Ordene cada lista pelo ganho na geral por minuto.
 
@@ -178,8 +194,13 @@ Estes são os pontos que os jurados reais elogiaram em 12/12 ([tentativa 1](../.
 | Slides | dor quantificada com fonte (11h40 em CDs, média de 5h09, 91% sem estadia) | slide da dor |
 | Slides | hierarquia visual limpa, pouco texto por slide e alto contraste | render |
 | Slides | separa real de estimativa | rodapés |
+| Slides | honestidade intelectual: diz o que é validação do problema e o que ainda é hipótese (sem piloto, dado fictício, preço não validado) | slides 5, 7, 9 e 11 do v5 |
+| Slides | validação de campo: 20 motoristas na Heineken Itu (70% > 5h), coordenador da Heineken, diretor do SETCESP, 1 transportadora | slide 5 do v5 |
+| Slides | TAM/SAM/SOM de baixo para cima e auditável (ANTT 1,7 mi de tração, 101,2 mil em SP, 20 clientes × 50 caminhões) | slides 8 e 12 do v5 |
+| Slides | velocidade de execução: protótipo funcional em 1 mês | slide 7 do v5 |
+| Slides | solução como camada de voz sobre TMS e telemetria, sem substituir | slide 6 do v5 |
 
-No modo palco, os pontos fortes são a história do Antônio, a frase "Quem move o Brasil não pode ficar parado. RODAR!", a voz para quem dirige e a transparência sobre o que ainda é estimativa.
+No modo palco, os pontos fortes são a história do Antônio, a frase "Quem move o Brasil não pode ficar parado. RODAR!", a voz para quem dirige e a transparência sobre o que ainda é estimativa. As lacunas de C1-C10 (acima) são as **perguntas prováveis** do júri humano: para cada *falta*, escreva a pergunta e a resposta curta que cabe em 20 s.
 
 ## Desempate
 
@@ -240,6 +261,11 @@ No **modo final**, o relatório tem outro formato:
 
 ## V3 por dimensão
 | D1 | D2 | D3 | D4 | D5 | D6 | D7 | D8 | Clareza | Contradições |
+
+## Checklist do deck
+| # | Dimensão | Tem (slide) ou falta |
+|---|---|---|
+| C1 | D1 | |
 
 ## Pontos fortes preservados
 <cada ponto da tabela: ok | REGRESSÃO>
