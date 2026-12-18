@@ -8,6 +8,8 @@
 
 > **Agente de IA de voz que avisa o recebedor antes da chegada, conta a espera na doca e prova cada hora parada, sem o motorista tocar no celular.**
 
+> **Atualização de 18/12/2026 (depois da final):** a ideia evoluiu para dois agentes de decisão, um da transportadora e um do recebedor, cada um formado por mini-agentes com escopo próprio. Veja [Evolução depois da final](#evolução-depois-da-final-dois-agentes-de-decisão). Ainda não há ADR: o modelo é proposta.
+
 ## Trilha e enquadramento
 
 - **Trilha:** Logística & automação.
@@ -93,3 +95,68 @@
   - número telefônico real para o recebedor;
   - piloto com uma transportadora;
   - registro do tempo de pátio nos portos.
+
+## Evolução depois da final: dois agentes de decisão
+
+Proposta de 14 a 18/12/2026. Responde às críticas 2 e 3 dos jurados da final ([tentativa 2](../docs/final/tentativa-2.md)): o deck não mostrava por que avisar o recebedor reduz a fila, nem o retorno em R$. **Ainda não é decisão**: muda a frase do [ADR-0001](../docs/adr/0001-integracao-setup-e-tres-dores.md) que diz que o recebedor "entra como destino do aviso" e precisa de `/adr` antes de entrar no `PLAN.md`.
+
+Artefatos: [diagrama dos mini-agentes](../docs/ideias/rodar-mini-agentes.pdf) e [pitch de vendas para transportadoras](../docs/ideias/rodar-pitch-vendas.pdf) (13 slides).
+
+### O modelo
+
+- **Um agente de cada lado da doca.** O agente da transportadora se liga ao TMS, ao rastreador e ao financeiro. O agente do recebedor se liga ao agendamento ou ao YMS, quando existem.
+- **Cada agente é feito de mini-agentes**, cada um com um escopo. Juntos formam o agente daquela empresa. Embarcador e terminal portuário entram com o mesmo molde.
+- **Os agentes decidem dentro das regras** que cada empresa define uma vez (limite de custo da espera, prioridade das entregas, docas por horário). **As pessoas só informam:** o motorista fala, e o porteiro ou o conferente responde no WhatsApp ou na ligação.
+- **Núcleo RODAR:** troca só o mínimo entre as empresas (ETA, placa, chave da NF-e, doca, janela) e marca a hora pelo relógio do servidor. A ficha de cada empresa fica privada.
+
+| Lado | Mini-agente | O que decide sozinho | Usa | Tipo |
+|---|---|---|---|---|
+| Transportadora | Voz do motorista | Transforma a fala em evento (chegada, atraso, ocorrência) | App | IA |
+| Transportadora | Rota e ETA | Prevê a chegada, avisa o recebedor, reordena as entregas | Rastreador, MDF-e | regra |
+| Transportadora | Janela | Aceita ou recusa uma nova janela pelo custo da espera (R$ 146/h) contra o limite da empresa | Regras da empresa | regra |
+| Transportadora | Registro | Lança chegada, espera e descarga no TMS | EDI OCOREN | regra |
+| Transportadora | Estadia e cobrança | Conta o tempo e, depois de 5h, calcula a estadia e manda o comprovante | CT-e, peso | regra |
+| Recebedor | Portaria | Pergunta ao porteiro e entende a resposta | WhatsApp, ligação | IA |
+| Recebedor | Agenda de docas | Confirma a janela, indica a doca, passa a janela de um atrasado para quem chegou antes | Agendamento / YMS | regra |
+| Recebedor | Fila do pátio | Ordena os caminhões pela regra e diz a cada motorista a posição | Regras do recebedor | regra |
+| Recebedor | Conferência | Pré-confere pelo XML da NF-e e escala o conferente | NF-e, WMS | regra |
+| Recebedor | Custo de estadia | Mostra a estadia que o recebedor vai pagar e prioriza quem está perto de 5h | Comprovante | regra |
+
+Só 2 dos 10 mini-agentes usam modelo de linguagem, o que baixa o custo variável (crítica 3 da final).
+
+**Para não perder o contexto:** (1) uma ficha por entrega, que todos os mini-agentes leem e gravam, sem memória própria; (2) cada mini-agente age só no seu escopo e, fora dele, grava um pedido na ficha; (3) só o coordenador de cada lado fala com o outro lado, pelo núcleo.
+
+### Por que o recebedor participa sem comprar
+
+A estadia depois de 5h é do recebedor (Lei 11.442). Quando o agente da transportadora prova a espera, segurar o caminhão passa a custar dinheiro a ele: cerca de R$ 500 numa espera de 11h40 num CD (6h40 × 30 t × R$ 2,50 por t·h, tarifa do protótipo). O agente do recebedor é como ele evita esse custo. Ele entra pelo WhatsApp, sem instalar nada. **Quem paga continua sendo a transportadora.**
+
+**Ressalva:** o argumento só vale se o recebedor acreditar que a estadia será cobrada, e 84,7% dos autônomos não cobram. Por isso o pitch oferece a prova para renegociar a janela ou o frete, não só para cobrar.
+
+### Notificações e relatórios
+
+- **Ao recebedor, no estilo do rastreio de entregas:** D-1 (janela confirmada), saída (ETA), 60 min antes (WhatsApp com botões: doca livre, aguardar no pátio, reagendar), chegada e descarga. A **ligação** fica para as exceções (atraso acima de 30 min, doca ocupada, sem resposta), porque é o canal mais caro. O WhatsApp Business cobra por mensagem iniciada pela empresa e exige modelos aprovados: esse custo entra na conta dos R$ 100 por caminhão.
+- **Relatórios gerados da mesma ficha:** comprovante por entrega (prova para cobrar ou contestar), estadia por recebedor (financeiro), ranking de recebedores (comercial), painel de exceções (CCO), horas recuperadas (dono) e desempenho das docas (recebedor).
+
+### O que existe e o que é roadmap
+
+- **Existe no protótipo (dados fictícios):** voz do motorista, ligação real ao recebedor, cálculo da estadia, conector EDI OCOREN 5.0 e 3.1, painel do CCO.
+- **Roadmap:** WhatsApp do recebedor, a negociação de janela entre os agentes, leitura de XML de NF-e, CT-e e MDF-e, rastreador real, DOCCOB para faturar a estadia, a divisão do código em mini-agentes com ficha da entrega.
+
+### Retorno (premissas do pitch)
+
+- 50 caminhões × R$ 100 = R$ 5.000/mês, ou 34h a R$ 146/h. **Paga-se com 41 min a menos de espera por caminhão por mês.**
+- Uma única estadia de 11h40 (~R$ 500) paga a assinatura de 5 caminhões no mês.
+- R$ 100 por caminhão é preço de referência; o preço da implantação segue em aberto.
+
+### Onde nenhum agente decide
+
+- **Recusar carga avariada ou divergente:** exige olhar a carga e assinar o canhoto ou o CT-e. O agente registra, não recusa.
+- **Contestação da estadia:** é disputa comercial entre as empresas. O agente entrega a prova, não decide quem paga.
+
+### Hipóteses a validar no piloto
+
+1. O aviso e a negociação de janela reduzem a espera média (medir antes e depois, por recebedor).
+2. O recebedor aceita expor a capacidade das docas e responder pelo WhatsApp.
+3. A transportadora usa a prova para cobrar ou renegociar, apesar do medo de perder o cliente.
+4. O custo de IA, WhatsApp e telefonia cabe nos R$ 100 por caminhão por mês.
+
