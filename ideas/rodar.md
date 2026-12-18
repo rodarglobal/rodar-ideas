@@ -8,7 +8,7 @@
 
 > **Agente de IA de voz que avisa o recebedor antes da chegada, conta a espera na doca e prova cada hora parada, sem o motorista tocar no celular.**
 
-> **Atualização de 18/12/2026 (depois da final):** a ideia evoluiu para dois agentes de decisão, um da transportadora e um do recebedor, cada um formado por mini-agentes com escopo próprio. Veja [Evolução depois da final](#evolução-depois-da-final-dois-agentes-de-decisão). Ainda não há ADR: o modelo é proposta.
+> **Atualização de 18/12/2026 (depois da final):** a ideia evoluiu para dois agentes de decisão, um da transportadora e um do recebedor, cada um formado por mini-agentes com escopo próprio. Veja [Evolução depois da final](#evolução-depois-da-final-dois-agentes-de-decisão). Decisão registrada no [ADR-0002](../docs/adr/0002-agentes-de-decisao-e-mini-agentes.md).
 
 ## Trilha e enquadramento
 
@@ -98,7 +98,7 @@
 
 ## Evolução depois da final: dois agentes de decisão
 
-Proposta de 14 a 18/12/2026. Responde às críticas 2 e 3 dos jurados da final ([tentativa 2](../docs/final/tentativa-2.md)): o deck não mostrava por que avisar o recebedor reduz a fila, nem o retorno em R$. **Ainda não é decisão**: muda a frase do [ADR-0001](../docs/adr/0001-integracao-setup-e-tres-dores.md) que diz que o recebedor "entra como destino do aviso" e precisa de `/adr` antes de entrar no `PLAN.md`.
+Proposta de 14 a 18/12/2026. Responde às críticas 2 e 3 dos jurados da final ([tentativa 2](../docs/final/tentativa-2.md)): o deck não mostrava por que avisar o recebedor reduz a fila, nem o retorno em R$. **Decisão:** [ADR-0002](../docs/adr/0002-agentes-de-decisao-e-mini-agentes.md). Mantém o [ADR-0001](../docs/adr/0001-integracao-setup-e-tres-dores.md) (quem paga é a transportadora) e amplia o papel do recebedor, que deixa de ser só destino do aviso.
 
 Artefatos: [diagrama dos mini-agentes](../docs/ideias/rodar-mini-agentes.pdf) e [pitch de vendas para transportadoras](../docs/ideias/rodar-pitch-vendas.pdf) (13 slides).
 

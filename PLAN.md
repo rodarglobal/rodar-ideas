@@ -55,7 +55,7 @@ Conectores de mercado (ADR-0001). Cada um vira um adaptador em `rodar-backend/ba
 - **Agendamento de docas e pátio** (YMS) e **agendamento portuário** (APS Santos, Carga Online Paranaguá): o aviso de chegada vai para a janela, e o tempo de pátio é registrado.
 - **Telefonia real** para o recebedor (SIP; avaliar Nvoip).
 
-Proposta de 18/12/2026, ainda sem ADR ([`ideas/rodar.md`](ideas/rodar.md#evolução-depois-da-final-dois-agentes-de-decisão)):
+Dois agentes de decisão feitos de mini-agentes ([ADR-0002](docs/adr/0002-agentes-de-decisao-e-mini-agentes.md); detalhe em [`ideas/rodar.md`](ideas/rodar.md#evolução-depois-da-final-dois-agentes-de-decisão)):
 
 - **Agente do recebedor** feito de mini-agentes (Portaria, Agenda de docas, Fila do pátio, Conferência, Custo de estadia), com o recebedor entrando pelo WhatsApp, sem comprar.
 - **Mini-agentes por escopo** na transportadora, ligados por uma ficha da entrega e um coordenador; só o coordenador fala com o outro lado.
